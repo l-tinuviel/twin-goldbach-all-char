@@ -1,0 +1,43 @@
+import TwinGoldbach
+
+-- Verify zero custom axioms and zero `Lean.ofReduceBool` (`native_decide`) across ALL theorems:
+#print axioms TwinGoldbach.apPasses_mono_q
+#print axioms TwinGoldbach.betPasses_mono_q
+#print axioms TwinGoldbach.char2_ap_ceiling_quarter
+#print axioms TwinGoldbach.switch_window_identity
+#print axioms TwinGoldbach.forced_gcd_double_saving
+#print axioms TwinGoldbach.prime_triple_degree_obstruction
+#print axioms TwinGoldbach.coeff_domination_one_pole
+#print axioms TwinGoldbach.coeff_domination_two_pole
+#print axioms TwinGoldbach.odd_deg_inversion_parity
+#print axioms TwinGoldbach.goldbach_multiplier_pos
+#print axioms TwinGoldbach.odd_switch_feasibility_reduction
+#print axioms TwinGoldbach.odd_affine_margin_equiv
+#print axioms TwinGoldbach.auxiliary_prime_odd_lift
+#print axioms TwinGoldbach.char2_scalar_cert_2_13
+#print axioms TwinGoldbach.char2_scalar_all_ge_2_13
+#print axioms TwinGoldbach.char2_affine_cert_2_14
+#print axioms TwinGoldbach.char2_affine_all_ge_2_14
+#print axioms TwinGoldbach.char2_affine_ap_cert_2_14
+#print axioms TwinGoldbach.char2_obstruction_2_12
+#print axioms TwinGoldbach.char2_chowla_thresholds
+#print axioms TwinGoldbach.richert_baseline_ineq
+#print axioms TwinGoldbach.greaves_baseline_ineq
+#print axioms TwinGoldbach.odd_universal_improvement_factor
+#print axioms TwinGoldbach.odd_scalar_cert_3_8
+#print axioms TwinGoldbach.odd_affine_cert_3_8
+#print axioms TwinGoldbach.odd_cert_5_6
+#print axioms TwinGoldbach.odd_scalar_cert_7_5
+#print axioms TwinGoldbach.odd_affine_cert_7_5
+#print axioms TwinGoldbach.odd_cert_11_5
+#print axioms TwinGoldbach.odd_scalar_cert_13_4
+#print axioms TwinGoldbach.odd_affine_cert_13_5
+#print axioms TwinGoldbach.odd_affine_cert_17_4
+#print axioms TwinGoldbach.odd_scalar_cert_79_3
+#print axioms TwinGoldbach.odd_obstruction_3_7
+#print axioms TwinGoldbach.odd_obstruction_5_5
+#print axioms TwinGoldbach.odd_r_lt_half_bound
+#print axioms TwinGoldbach.odd_obstruction_7_4
+#print axioms TwinGoldbach.odd_obstruction_11_4
+#print axioms TwinGoldbach.odd_obstruction_13_4_affine
+#print axioms TwinGoldbach.odd_char3_all_ge_3_8

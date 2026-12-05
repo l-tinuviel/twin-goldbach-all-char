@@ -1,0 +1,6 @@
+name = "twin-goldbach"
+version = "0.1.0"
+defaultTargets = ["TwinGoldbach"]
+
+[[lean_lib]]
+name = "TwinGoldbach"

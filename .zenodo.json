@@ -1,0 +1,23 @@
+{
+  "title": "Asymmetric Divisor Switching, Twin Primes, Binary Goldbach, and Prime Clusters Across All Characteristics over F_q[T]",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "AI-assisted research draft with a standalone zero-dependency Lean 4.36.0 formalization (40 zero-sorry, zero-custom-axiom theorems) and an exact Python 3 verification suite (6 independent suites) establishing asymmetric divisor switching across all characteristics over F_q[T]: characteristic-2 twin primes and binary Goldbach for q >= 2^13 (general affine pairs for q >= 2^14), unified odd-characteristic binary prime pairs for q > 243 p^2 (improving Sawin-Shusterman Annals 2022 by >2819x), mixed-Selberg almost-prime triples (P_1, P_1, P_4) and (P_1, P_1, P_5) with a certified dual P_3 obstruction, Maynard-Tao bounded gaps in characteristic 2, and k-point Chowla cancellations.",
+  "creators": [
+    {
+      "name": "Tinuviel"
+    }
+  ],
+  "keywords": [
+    "analytic number theory",
+    "function fields",
+    "twin primes",
+    "Goldbach conjecture",
+    "characteristic two",
+    "divisor switching",
+    "Lean 4",
+    "formal verification"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}

@@ -1,0 +1,618 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Ft}{\mathbb{F}_2}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\MN}{\mathcal{M}_N}
+\newcommand{\IN}{\mathcal{I}_N}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Norm}{\operatorname{N}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\frakS}{\mathfrak{S}}
+\newcommand{\Hbin}{H_2}
+
+\title[{Asymmetric Divisor Switching and Prime Clusters over $\F_q[T]$}]{Asymmetric Divisor Switching, Twin Primes, Binary Goldbach, and Prime Clusters Across All Characteristics over \texorpdfstring{$\Fq[T]$}{Fq[T]}}
+
+\author{l-tinuviel}
+\address{Workflow Orchestrator / Independent Contributor (AI-assisted mathematical draft; see Disclosure in Section~7)}
+\email{3161661537@qq.com}
+
+\subjclass[2020]{Primary 11T55, 11N36; Secondary 11P32, 11N32, 11L07}
+\keywords{Twin primes over finite fields, binary Goldbach conjecture, Sophie Germain primes, asymmetric divisor switching, Maynard--Tao sieve, mixed-dimension Selberg sieve, Chowla conjecture}
+
+\begin{document}
+
+\begin{abstract}
+We develop an asymmetric divisor-switching framework for pairs of affine linear forms over polynomial rings $\Fq[T]$ across \emph{all} characteristics $p \ge 2$, combining Sawin's characteristic-independent squarefree progression estimates~\cite{Saw21} with characteristic-$2$ Berlekamp Artin--Schreier trace bounds (via Sawin--Shusterman~\cite{SS25}) and odd-characteristic varying-affine M\"obius bounds~\cite{SS22}.
+
+First, in characteristic~$2$ (left open by Sawin--Shusterman~\cite{SS22}), a Witt-vector odd-degree Berlekamp residue formula, progression-first normalization, determinant splitting, and forced-gcd double-degree saving establish full-range twin primes ($0 < \deg h < N$, both parities of $N$), equal-degree binary Goldbach (multiplier $q - 2$), and twin primes in squarefree progressions (up to level $\theta < \frac{1}{4}$ as $q \to \infty$) for every $q = 2^K \ge 2^{13} = 8{,}192$, and general primitive $2$-form affine Bateman--Horn asymptotics---including Sophie Germain primes $(P, TP + 1)$ and all-degrees binary Goldbach (multiplier $q$)---for every $q \ge 2^{14} = 16{,}384$.
+
+Second, porting the asymmetric switch to odd characteristics $p \ge 3$ and retaining the binomial entropy bound inside~\cite{SS22} lowers the published universal twin-prime and Goldbach threshold $q > 685{,}090\,p^2$ of Sawin--Shusterman~\cite[Theorem~1.1]{SS22} by a factor $> 2{,}819$ to $q > 243\,p^2$ uniformly for both scalar and general $2$-form affine systems (yielding minimal passing prime powers $3^8, 5^6, 7^5, 11^5$, scalar $13^4$, affine $13^5, 17^4$, and cubic fields $q = p^3$ for \emph{every} odd prime $p \ge 79$ scalar and $p \ge 173$ general affine, with continuous large-$p$ scalar threshold envelope $4e^2 p^2 \approx 29.56\,p^2$).
+
+Third, pairing the two-form progression level $a \uparrow 1/4$ with the one-form level $b \uparrow 1$ inside a mixed-dimension Selberg upper sieve establishes $(P_1, P_1, P_4)$ triples (explicitly at $q = 2^{32}$ in characteristic~$2$, and $(P_1, P_1, P_5)$ at $q = 2^{19}$ for both scalar and general affine budgets, covering prescribed triples, equal-degree Goldbach with a $P_4$ almost-twin partner, and length-$3$ almost-Cunningham chains $(P, TP+1, T^2P+T+1 = P_4)$), together with a certified dual obstruction showing that no nonnegative one-mark degree weight can reach $P_3$ from these two levels. Fourth, a single-anchor prime-weighted Maynard--Tao sieve (requiring only $1$-prime and $2$-prime progressions) produces shared-prime multiple shifted Goldbach representations and Sophie Germain anchors accompanied by $m$ prime shifts on every strict two-form field. Finally, we establish arbitrary short-interval ($\theta > 0$) and progression $k$-point affine Chowla correlations in characteristic~$2$, and record exact method obstructions. Core algebraic identities, monotonicity lifts, and exact large-integer-power field thresholds are machine-verified with zero \texttt{sorry} in a standalone $40$-theorem Lean~4 library.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction and Main Results}
+%======================================================================
+
+\subsection{Background and overview}
+In a landmark breakthrough, Sawin and Shusterman~\cite{SS22} resolved the twin primes conjecture and equal-degree Goldbach-type asymptotics over fixed odd-characteristic polynomial rings $\Fq[T]$ whenever $q > 685{,}090\,p^2$ (with $p = \operatorname{char}(\Fq) \ge 3$; see~\cite[Theorem~1.1]{SS22}, with general varying-affine M\"obius inputs in~\cite[Theorem~4.5]{SS22}). Two major questions remained open:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Characteristic~$2$:} Because Pellet's formula and ordinary discriminants degenerate in characteristic~$2$, fixed-$q$ twin primes, binary Goldbach, and Sophie Germain primes over $\F_{2^K}[T]$ were left open.
+  \item \emph{Field-size thresholds and higher clusters:} Can the odd-characteristic threshold $q > 685{,}090\,p^2$ be substantially lowered (in particular, reaching cubic fields $q = p^3$ for small primes $p$), and what prime-cluster theorems (almost-prime triples $(P_1, P_1, P_r)$, prime-weighted Maynard--Tao clusters, and short-interval $k$-point Chowla) follow from two-form progressions?
+\end{enumerate}
+
+The key structural mechanism of this paper is an \emph{asymmetric divisor switch} combined with three imported analytic inputs:
+\begin{itemize}[leftmargin=2em]
+  \item Sawin's characteristic-independent squarefree progression estimates for $\mu$ and $\Lambda$~\cite[Lemmas~8.2 and~8.15]{Saw21},
+  \item in characteristic~$2$, an odd-degree Witt-vector Berlekamp residue formula, progression-first normalization, determinant splitting, forced-gcd double-degree saving, and the short trace-sum bound of Sawin--Shusterman~\cite[Theorem~1.3 and~\S4]{SS25},
+  \item in odd characteristic, the varying-affine M\"obius estimate~\cite[Theorem~4.5 and eq.~(2.25)]{SS22} with the binomial coefficient $\binom{g-1}{d_0}$ retained before passing to $e/r$.
+\end{itemize}
+Throughout, all asymptotics are taken as $N \to \infty$ at fixed $q$. We write $\MN = \MN(\Fq)$ for monic polynomials of degree $N$, $\IN = \IN(\Fq) \subset \MN$ for monic irreducibles of degree $N$, $|f| := q^{\deg f}$, $\Hbin(r) := -r\log_2 r - (1 - r)\log_2(1 - r)$ for binary entropy, and define the three base-$2$ entropy threshold functions
+\begin{equation}\label{eq:entropy-funcs}
+  M(v) := \frac{2(2 - v)}{v}\,\Hbin\!\left(\frac{v}{2 - v}\right), \qquad
+  P(v) := M(v) + \frac{2(1 - v)}{v}, \qquad
+  B_c(r) := 2\!\left(\frac{\Hbin(r)}{r} + \log_2 c\right).
+\end{equation}
+On $(0, 1)$, $P$ and $M$ decrease strictly from $+\infty$ to $0$, while $B_c$ decreases strictly from $+\infty$ to $2\log_2 c$. Thus $P^{-1}(K)$ and $M^{-1}(K)$ are well defined for every $K > 0$, and $B_c^{-1}(K) \in (0, 1)$ is well defined for every $K > 2\log_2 c$ (in particular, $B_1^{-1}(K)$ exists for all $K > 0$, and $B_3^{-1}(K)$ exists for all $K \ge 4$ since $2\log_2 3 \approx 3.1699$). For a nonzero polynomial $C \in \Fq[T]$, define the two-form Hardy--Littlewood singular series
+\begin{equation}\label{eq:singular-series}
+  \frakS_q(C) := \prod_{\pi \mid C} \left(1 - \frac{1}{|\pi|}\right)^{-1}
+                 \prod_{\pi \nmid C} \frac{1 - 2|\pi|^{-1}}{(1 - |\pi|^{-1})^2},
+\end{equation}
+which satisfies $\frakS_q(C) \ge \frakS_q(1) > 0$ for every $q \ge 4$. For coprime nonzero $A, B \in \Fq[T]$ and a monic irreducible $\pi$, let $\nu_{AB}(\pi) := \#\{x \bmod \pi : x(Ax + B) \equiv 0 \pmod\pi\}$ (so $\nu_{AB}(\pi) = 2$ if $\pi \nmid AB$, and $\nu_{AB}(\pi) = 1$ if $\pi \mid AB$).
+
+\subsection{Statement of main results}
+
+\begin{theorem}[{Characteristic-$2$ twin primes, binary Goldbach, Sophie Germain, and APs}]\label{thm:char2-twins}
+Let $q = 2^K$ with $K \ge 13$, and let $p := P^{-1}(K)$, $u := M^{-1}(K)$, and $r := B_3^{-1}(K)$ in $(0, 1)$. All asymptotics below hold as $N \to \infty$ at fixed $q$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Scalar forms: $q \ge 2^{13} = 8{,}192$.)} For every $q = 2^K \ge 2^{13}$ and every $N \ge 2$ (no parity restriction on $N$):
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Full-range twin primes:} uniformly for all nonzero $h \in \Fq[T]$ with $\deg h < N$,
+    \[
+      \#\bigl\{P \in \IN : P + h \text{ irreducible}\bigr\}
+      = \frac{q^N}{N^2}\bigl(\frakS_q(h) + o_q(1)\bigr).
+    \]
+    \item \emph{Equal-degree binary Goldbach:} uniformly for all $M \in \Fq[T]$ of degree $N$ with leading coefficient $c \in \Fq^\times$ and any $c_1, c_2 \in \Fq^\times$ with $c_1 + c_2 = c$,
+    \[
+      \#\bigl\{(P_1, P_2) \in \IN^2 : c_1 P_1 + c_2 P_2 = M\bigr\}
+      = \frac{q^N}{N^2}\bigl(\frakS_q(M) + o_q(1)\bigr)
+    \]
+    (so the unrestricted ordered equal-degree count over irreducibles of degree $N$ has multiplier $q - 2$).
+    \item \emph{Scalar pairs in squarefree progressions:} for any fixed $\theta \ge 0$ satisfying
+    \begin{equation}\label{eq:theta-bound}
+      \theta < \theta_{\mathrm{sc}}(K) := \frac{1 - 4r - u - (2 - u)p}{4 + 4r - u}
+      \qquad \Bigl(\xrightarrow{\;K \to \infty\;} \frac{1}{4}\Bigr),
+    \end{equation}
+    uniformly over $A \in \Fq^\times$, nonzero $B \in \Fq[T]$ with $\deg(AF + B) = N$ for all $F \in \MN$, squarefree monic $Q$ with $\deg Q \le \theta N$, and admissible classes $(b(Ab + B), Q) = 1$,
+    \begin{equation}\label{eq:scalar-ap-asymp}
+      \sum_{\substack{F \in \MN \\ F \equiv b \pmod Q}} \Lambda(F)\Lambda(AF + B)
+      = q^{N - \deg Q}\,\frakS_q(B)\prod_{\pi \mid Q}\left(1 - \frac{\nu_{AB}(\pi)}{|\pi|}\right)^{-1}
+        \bigl(1 + O_{q,\theta}(e^{-c\sqrt{N}})\bigr)
+    \end{equation}
+    for a constant $c = c(q, \theta) > 0$ (and dividing by $N^2$ yields the corresponding prime count with relative error $O_{q,\theta}(e^{-c\sqrt{N}})$). At $q = 2^{13}, 2^{14}, 2^{15}$,~\eqref{eq:theta-bound} permits $\theta = 0.012, 0.049, 0.079$ respectively.
+  \end{itemize}
+  \item \textup{(General $2$-form affine systems: $q \ge 2^{14} = 16{,}384$.)} Let $q = 2^K \ge 2^{14}$ and fix any envelope $d_0(N) = o(N)$ as $N \to \infty$. For any fixed $\theta \ge 0$ satisfying
+  \begin{equation}\label{eq:theta-affine}
+    \theta < \theta_{\mathrm{af}}(K)
+    := \frac{(1 - 4r)(1 + 2r) - 2p - 4r}{(1 + 4r)(1 + 2r) + 3 + 2r}
+    \qquad \Bigl(\xrightarrow{\;K \to \infty\;} \frac{1}{4}\Bigr)
+  \end{equation}
+  (permitting $\theta = 0.010$ at $q = 2^{14}$), uniformly over coprime nonzero $A, B \in \Fq[T]$ with $\deg A \le d_0(N)$, $\deg B \le N + \deg A$, and $\deg(AF + B) = n := N + \deg A$ for all $F \in \MN$, squarefree monic $Q$ with $\deg Q \le \theta N$, and admissible classes $(b(Ab + B), Q) = 1$,
+  \begin{equation}\label{eq:affine-2form}
+    \#\bigl\{P \in \IN : P \equiv b \pmod Q,\; AP + B \text{ irreducible}\bigr\}
+    = \frac{q^{N - \deg Q}}{N n}\,\frakS_q(AB)
+      \prod_{\pi \mid Q}\left(1 - \frac{\nu_{AB}(\pi)}{|\pi|}\right)^{-1}
+      \bigl(1 + o_{q,\theta,d_0}(1)\bigr).
+  \end{equation}
+  In particular, for every $q \ge 2^{14}$ (taking $Q = 1$):
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Sophie Germain primes:} $\#\{P \in \IN : TP + 1 \text{ irreducible}\} = \frac{q^N}{N(N+1)}(\frakS_q(T) + o_q(1))$;
+    \item \emph{All-degrees ordered binary Goldbach (multiplier $q$):} uniformly for $\deg M = N$,
+    \[
+      \#\bigl\{(U, V) : U, V \text{ irreducible},\; \deg U, \deg V \le N,\; U + V = M\bigr\}
+      = \frac{q^{N+1}}{N^2}\bigl(\frakS_q(M) + o_q(1)\bigr).
+    \]
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[{Odd-characteristic unified threshold: $q > 243\,p^2$ and $q = p^3$}]\label{thm:odd-char}
+Let $p \ge 3$ be any odd prime and $q = p^a$ ($a \ge 1$). Put $K := \log_2 q$, $X := P^{-1}(K)$, $r := B_1^{-1}(K)$, and $c := p r$. Whenever the strict inequality
+\begin{equation}\label{eq:odd-criterion}
+  1 - 2X - (1 - X)U - 2c > 0, \qquad
+  U := \begin{cases}
+    M^{-1}(K) & \text{for scalar forms (twins, equal-degree Goldbach),} \\
+    \dfrac{2c}{1 + c} & \text{for general affine $2$-forms (Sophie Germain, all-degrees Goldbach),}
+  \end{cases}
+\end{equation}
+holds, the corresponding full-range $2$-form Bateman--Horn progression asymptotic~\eqref{eq:scalar-ap-asymp} or~\eqref{eq:affine-2form} holds unconditionally over $\Fq[T]$ at a positive squarefree AP level $\theta(q) > 0$, with $\theta(p^a) \uparrow 1/4$ as $a \to \infty$ at fixed $p$. In particular:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Universal bound.)} Condition~\eqref{eq:odd-criterion} holds for \emph{every} odd prime power $q = p^a$ satisfying
+  \[
+    q > 243\,p^2
+  \]
+  in \emph{both} the scalar and general-affine cases (lowering the twin-prime/Goldbach threshold $q > 685{,}090\,p^2$ of~\cite[Theorem~1.1]{SS22} by a factor $685{,}090 / 243 = 2{,}819 + 73/243 > 2{,}819$).
+  \item \textup{(Exact minimal powers and cubic fields $q = p^3$.)} For each odd prime $p \ge 3$, the minimal passing extension degree $a_{\min}(p)$ for~\eqref{eq:odd-criterion} (with every $a \ge a_{\min}(p)$ passing by monotonicity) is:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Scalar:} $3^8, 5^6, 7^5, 11^5$, $p^4$ for $13 \le p \le 73$, and \textbf{$q = p^3$ for every odd prime $p \ge 79$} (with $3^7, 5^5, 7^4, 11^4, 73^3$ failing~\eqref{eq:odd-criterion});
+    \item \emph{General affine:} $3^8, 5^6$, $p^5$ for $7 \le p \le 13$, $p^4$ for $17 \le p \le 167$, and \textbf{$q = p^3$ for every odd prime $p \ge 173$} (with $3^7, 5^5, 7^4, 11^4, 13^4, 167^3$ failing~\eqref{eq:odd-criterion}).
+  \end{itemize}
+  \item \textup{(Continuous large-$p$ threshold envelope.)} Solving~\eqref{eq:odd-criterion} continuously for $q = C p^2$ as $p \to \infty$ gives the limiting scalar envelope $C \to 4e^2 \approx 29.556$ (over $23{,}000\times$ smaller than $685{,}090$).
+\end{enumerate}
+\end{theorem}
+
+Next, pairing the two-form progression level $a \uparrow 1/4$ with the one-form level $b \uparrow 1$ inside a mixed-dimension Selberg upper sieve yields almost-prime triples $(P_1, P_1, P_4)$ across all characteristics, with a certified dual obstruction against $P_3$:
+
+\begin{theorem}[{Mixed-dimension Selberg $(P_1, P_1, P_4)$ and certified dual $P_3$ obstruction}]\label{thm:p1p1p4}
+Let $q = p^a$ ($p \ge 2$). Let $L_1(F) = F$, $L_2(F) = A_2 F + B_2$, and $L_3(F) = A_3 F + B_3$ be three primitive, pairwise nonproportional, jointly admissible affine forms over $\Fq[T]$ with $\deg A_2, \deg A_3 = O(1)$ and output degrees $N + O(1)$ for $F \in \MN(\Fq)$ (covering fixed shifts as well as uniform families such as equal-degree Goldbach $L_2(F) = c_2^{-1}(M - c_1 F)$ with varying $\deg M = N$).
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(All-characteristic $(P_1, P_1, P_4)$ and characteristic-$2$ thresholds.)} Whenever the two-form AP level $a$ for $(L_1, L_2)$ and one-form AP level $b$ for $L_1$ clear the mixed-Selberg Richert criterion~\eqref{eq:mixed-richert} below for $r = 4$ (which holds in every fixed characteristic $p \ge 2$ for sufficiently large extension degree, and explicitly in characteristic~$2$ for \textbf{$q \ge 2^{32}$} for both scalar and general-affine budgets),
+  \begin{equation}\label{eq:p1p1p4}
+    \#\bigl\{F \in \MN(\Fq) : L_1(F), L_2(F) \text{ irreducible},\; \Omega(L_3(F)) \le 4\bigr\}
+    \gg_{q, A_i} \frac{q^N}{N^3}.
+  \end{equation}
+  In particular, at $q = 2^{32}$ this covers prescribed triples $(P, P+h_1, P+h_2 = P_4)$, equal-degree binary Goldbach with a $P_4$ almost-twin partner $(P_1, P_2, P_1 + h = P_4)$, and length-$3$ almost-Cunningham chains $(P, TP+1, T^2P+T+1 = P_4)$. For $(P_1, P_1, P_5)$, the characteristic-$2$ threshold drops to \textbf{$q \ge 2^{19} = 524{,}288$} for both scalar and general-affine budgets.
+  \item \textup{(Certified dual $P_3$ obstruction at ideal levels $(a, b) = (1/4, 1)$.)} Even at the limiting levels $(a, b) = (1/4, 1)$, no nonnegative one-mark degree weight $w(t) \ge 0$ satisfying $\sum_{i=1}^4 w(t_i) \ge 1$ on $\sum t_i = 1$ ($t_i \ge 1/v$) can certify $P_3$ from the mixed-Selberg moment bounds alone: for $v \le 8$ the lower-sieve credit vanishes identically ($a v \le 2$), and for every $v > 8$ an explicit dual $4$-factor distribution certifies mass $\ge 1.000176392151 > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Single-anchor prime-weighted Maynard--Tao clusters]\label{thm:maynard}
+Let $\Fq$ be a finite field ($p \ge 2$) and let $L_0(F) = AF + B$ be a primitive anchor form ($\deg A = O(1)$, $\deg L_0(F) = N + O(1)$ for $F \in \MN(\Fq)$) such that for fixed shifts $h \in \Fq[T]$ with $B - A h \ne 0$, the two-form progression asymptotic~\eqref{eq:scalar-ap-asymp} or~\eqref{eq:affine-2form} for $(F + h, L_0(F))$ holds at some positive AP level $\theta > 0$ (in particular, $q \ge 2^{13}$ when $A \in \Fq^\times$ and $q \ge 2^{14}$ for general $A$ in characteristic~$2$, and $q > 243\,p^2$ in odd characteristic). Then for every integer $m \ge 2$, there exists $k = k(m, \theta)$ such that for any $k$ fixed distinct shifts $h_1, \dots, h_k \in \Fq[T]$ satisfying $B - A h_i \ne 0$ for all $1 \le i \le k$ and such that $\{L_0, F + h_1, \dots, F + h_k\}$ is jointly admissible,
+\begin{equation}\label{eq:maynard}
+  \#\Bigl\{F \in \MN(\Fq) : L_0(F) \text{ irreducible and } \#\{1 \le i \le k : F + h_i \text{ irreducible}\} \ge m\Bigr\}
+  \gg_{q,k,L_0,h_i} \frakS_{\{0,\dots,k\}}\,\frac{q^N}{N^{k+1}}.
+\end{equation}
+In particular:
+\begin{itemize}[leftmargin=1.5em]
+  \item Taking $L_0(F) = c_2^{-1}(M - c_1 F)$ (for $\deg M = N$ with $c_1, c_2 \in \Fq^\times$, $c_1 + c_2 = \lc(M)$, so $L_0(F) \in \MN(\Fq)$ uniformly in $M$) produces $\gg q^N / N^{k+1}$ irreducibles $P = L_0(F) \in \IN$ participating simultaneously in at least $m$ shifted equal-degree binary Goldbach representations $c_1 Q_i + c_2 P = M + c_1 h_i$ ($Q_i = F + h_i \in \IN$);
+  \item Taking $L_0(F) = TF + 1$ yields $\gg q^N / N^{k+1}$ polynomials $F \in \MN$ for which the Sophie Germain anchor $TF + 1$ is irreducible and at least $m$ shifts $F + h_i$ are simultaneously irreducible.
+\end{itemize}
+\end{theorem}
+
+Finally, we record the $k$-point affine Chowla consequences in progressions and arbitrary short intervals in characteristic~$2$:
+
+\begin{theorem}[{Characteristic-$2$ affine $k$-point Chowla in progressions and arbitrary short intervals}]\label{thm:chowla-affine}
+Let $q = 2^K$, $k \ge 2$, and let $L_i(F) = A_i F + B_i$ ($1 \le i \le k$) be fixed primitive, pairwise nonproportional affine forms of output degrees $N + O(1)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Progressions.)} For any fixed $t \in [0, 1)$, if $K > B_3\bigl(\frac{1 - t}{2k(1 + t)}\bigr)$, then uniformly over squarefree monic $Q$ with $\deg Q \le t N$ and all $b \in \Fq[T]$,
+  \[
+    \left|\sum_{\substack{F \in \MN(\Fq) \\ F \equiv b \pmod Q}} \prod_{i=1}^k \mu\bigl(L_i(F)\bigr)\right|
+    \ll_{q,k,t,L_i} q^{N - \deg Q - \eta N}
+  \]
+  for a constant $\eta = \eta(q, k, t) > 0$. For $t = 0$, this holds at $q \ge 2^{11}, 2^{12}, 2^{13}$ for $k = 3, 4, 5$ respectively.
+  \item \textup{(Arbitrary short intervals.)} For any fixed $\theta \in (0, 1]$, if $K > B_3\bigl(\frac{\theta}{2k}\bigr)$, then uniformly over all centers $F_0 \in \MN(\Fq)$ and $h = \lfloor \theta N \rfloor$,
+  \[
+    \left|\sum_{F \in F_0 + \Fq[T]_{<h}} \prod_{i=1}^k \mu\bigl(L_i(F)\bigr)\right|
+    \ll_{q,k,\theta,L_i} q^{h - \eta N}
+  \]
+  for a constant $\eta = \eta(q, k, \theta) > 0$. Moreover, whenever $(L_1, \dots, L_k)$ is locally squarefree-admissible, all $2^k$ M\"obius sign patterns $(\epsilon_1, \dots, \epsilon_k) \in \{\pm 1\}^k$ occur in $F_0 + \Fq[T]_{<h}$ with asymptotic density
+  \[
+    2^{-k}\prod_{\pi}\!\left(1 - \frac{\#\{u \bmod \pi^2 : \exists i,\, \pi^2 \mid L_i(u)\}}{|\pi|^2}\right) + o_{q,k,\theta,L_i}(1).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Outline of the paper}
+Section~\ref{sec:char2} derives the Witt-vector odd-degree Berlekamp residue formula, progression-first normalization, determinant splitting, forced-gcd double-degree saving, and switched-sum remainder bounds to prove Theorems~\ref{thm:char2-twins} and~\ref{thm:chowla-affine}. Section~\ref{sec:odd} ports the asymmetric switch to odd characteristics, proves monotonicity along $q = p^a$, and establishes Theorem~\ref{thm:odd-char}. Section~\ref{sec:mixed-selberg} derives the mixed-dimension Selberg denominator $G(z^y) \sim V_2(z)^{-1} e^{-2\gamma_E} I(y)$, certifies $(P_1, P_1, P_4)$ at $q = 2^{32}$ and $(P_1, P_1, P_5)$ at $q = 2^{19}$, and proves the certified dual $P_3$ obstruction (Theorem~\ref{thm:p1p1p4}). Section~\ref{sec:maynard} proves Theorem~\ref{thm:maynard}. Section~\ref{sec:obstructions} records three sharp method limitations. Section~\ref{sec:verification} summarizes our $40$-theorem zero-\texttt{sorry} Lean~4 library, Python verification suite, and transparent AI-assistance disclosure.
+
+%======================================================================
+\section{Characteristic-2 Progression-First Engine and Proof of Theorems~\ref{thm:char2-twins} and~\ref{thm:chowla-affine}}\label{sec:char2}
+%======================================================================
+
+\subsection{Witt-vector odd-degree Berlekamp residue formula and Hensel jet stability}
+Let $q = 2^K$, write $\wp(x) := x^2 + x$ for the Artin--Schreier operator, and for any finite extension $F/\Ft$ let $\psi_F(x) := (-1)^{\Tr_{F/\Ft}(x)}$. Let $f(T) = E(T^2) + T V(T^2) \in \Fq[T]$ be monic and squarefree of odd degree $2l + 1$ ($l \ge 1$), so $V$ is monic of degree $l$ and $\deg E \le l$.
+
+\begin{proposition}[Odd-degree Berlekamp residue formula]\label{prop:berl-odd}
+Let $f(T) = E(T^2) + T V(T^2) \in \Fq[T]$ be monic squarefree of odd degree $2l + 1$ with $V$ monic of degree $l$. Define the rational differential on $\mathbb{P}^1_u$ ($u = T^2$) by
+\begin{equation}\label{eq:xi-def}
+  \Xi_{E,V}
+  := \left(\frac{u E'^3 + u^2 E' V'^2}{V^2 E}
+         + \frac{u E'^4 + u^3 V'^4}{V^2 E^2}
+         + \frac{u E'}{V E}\right) du.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textup{(Closed-point / single-trace formula.)} Letting $\pi$ range over the distinct monic irreducible factors of $V$ (with residue field $K_\pi := \Fq[u]/(\pi)$ and $\beta_\pi := u \bmod \pi$),
+  \begin{equation}\label{eq:berl-odd-geom}
+    \mu(f)
+    = (-1)^{K\lfloor(l + 1)/2\rfloor + 1}
+      \psi_{\Fq}\!\left(\sum_{\beta : V(\beta) = 0} \Res_\beta \Xi_{E,V}\right)
+    = (-1)^{K\lfloor(l + 1)/2\rfloor + 1}
+      \prod_{\pi \mid V} \psi_{K_\pi}\!\left(\Res_{\beta_\pi}\Xi_{E,V}\right).
+  \end{equation}
+  \item \textup{(Simple-root collapse and repeated-factor jet stability.)} At every simple irreducible factor $\pi \parallel V$,
+  \begin{equation}\label{eq:simple-root}
+    \Res_{\beta_\pi}\Xi_{E,V}
+    \equiv \frac{\bigl(E'(\beta_\pi) + \sqrt{\beta_\pi}\,V'(\beta_\pi)\bigr)^3}{V'(\beta_\pi)^2 E(\beta_\pi)}
+    \pmod{\wp(K_\pi)}.
+  \end{equation}
+  At any repeated factor $\pi^m \parallel V$ ($m \ge 1$), $\Res_{\beta_\pi}\Xi_{E,V}$ depends only on $E \bmod \pi^{2m}$; in particular, writing $E(u) = P(u)^2 + u D(u)^2$ with $D$ fixed, freezing $P \bmod \pi^m$ freezes the entire local sign contribution at $\pi^m \parallel V$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Lift $E, V$ to polynomials $\widetilde{E}, \widetilde{V}$ over the Witt ring $W(\Fq)$ matching degrees and leading coefficients, and set $\widetilde{f}(T) = \widetilde{E}(T^2) + T\widetilde{V}(T^2) = \prod_{i=1}^{2l+1}(T - \tilde{r}_i)$. Comparing $\widetilde{f}(-\tilde{r}_i)$ in even--odd and factored forms yields $\widetilde{V}(\tilde{r}_i^2) = \prod_{j \ne i}(\tilde{r}_i + \tilde{r}_j)$ and hence the exact norm identity $\Norm_{\widetilde{f}}(\widetilde{V}(T^2)) = \prod_{i<j}(\tilde{r}_i + \tilde{r}_j)^2 =: \disc_+(\widetilde{f})$. Differentiating gives $\widetilde{f}'(T) = \widetilde{V}(T^2)(1 + 2U)$ where $U := (T\widetilde{E}'(u) + u\widetilde{V}'(u))/\widetilde{V}(u)$ ($u = T^2$), so
+\[
+  \frac{\disc(\widetilde{f})}{\disc_+(\widetilde{f})}
+  = (-1)^{\binom{2l+1}{2}}\Norm_{\widetilde{f}}(1 + 2U)
+  \equiv (-1)^l\bigl(1 + 2T_1 + 2(T_1^2 - T_2)\bigr) \pmod 8,
+\]
+where $T_j := \Tr_{\widetilde{f}}(U^j)$ and $\binom{2l+1}{2} = l(2l+1) \equiv l \pmod 2$. By Stickelberger--Berlekamp in characteristic~$2$, the Berlekamp discriminant $\operatorname{Berl}(f) \in \Fq/\wp(\Fq)$ satisfies $\mu(f) = (-1)^{\deg f}\psi_{\Fq}(\operatorname{Berl}(f)) = -\psi_{\Fq}(\operatorname{Berl}(f))$ and lifts to $(1 - \disc(\widetilde{f})/\disc_+(\widetilde{f}))/4 \bmod 2$.
+
+Pushing $U\,d\log\widetilde{f}$ and $U^2\,d\log\widetilde{f}$ forward along $T \mapsto u = T^2$ and applying the residue theorem on $\mathbb{P}^1_u$ expresses $T_j = T_j^{(\mathrm{fin})} + T_j^{(\infty)}$ as finite residues at $\widetilde{V} = 0$ plus infinity residues. At $\widetilde{V} = 0$, the pushforward of $U\,d\log\widetilde{f}$ has polar part divisible by $4$, so $T_1^{(\mathrm{fin})} \equiv 0 \pmod 4$, while reducing $-\frac{1}{2}T_2^{(\mathrm{fin})} \bmod 2$ produces precisely $\sum_{\beta:V(\beta)=0}\Res_\beta \Xi_{E,V} \in \Fq$. At $T = \infty$, odd degree $2l+1$ gives $U = l + O(T^{-1})$, hence $T_1^{(\infty)} = (2l+1)l$ and $T_2^{(\infty)} = (2l+1)l^2$; the infinity constant $(1 - (-1)^l(1 + 2l))/4 \bmod 2$ equals $\lfloor(l+1)/2\rfloor \bmod 2$. Because $\sum_{\beta:V(\beta)=0}\Res_\beta\Xi_{E,V} = \sum_{\pi \mid V}\Tr_{K_\pi/\Fq}(\Res_{\beta_\pi}\Xi_{E,V})$, applying $\Tr_{\Fq/\Ft}$ once yields~\eqref{eq:berl-odd-geom} (with each closed point $\pi \mid V$ counted exactly once!).
+
+For part~\textup{(b)}, perturbing $E$ by $\pi^{2m} W$ perturbs $E'$ by $\pi^{2m} W'$ in characteristic~$2$, leaving every term of~\eqref{eq:xi-def} unchanged modulo $\pi^0$ at $\pi^m \parallel V$; with $D$ fixed, freezing $P \bmod \pi^m$ fixes $E = P^2 + u D^2 \bmod \pi^{2m}$. At a simple root $\beta_\pi$ of $V$, the Taylor expansion $V(u)^2 = V'(\beta_\pi)^2(u - \beta_\pi)^2 + O((u - \beta_\pi)^4)$ has no cubic term, so direct residue evaluation of~\eqref{eq:xi-def} gives
+\[
+  \frac{E'^3}{V'^2 E} + \frac{\beta_\pi E'^4}{V'^2 E^2} + \frac{\beta_\pi^3 V'^2}{E^2} + \frac{\beta_\pi E'}{E}
+  \equiv \frac{(E' + \sqrt{\beta_\pi}\,V')^3}{V'^2 E} \pmod{\wp(K_\pi)},
+\]
+replacing the two middle squares by their square roots in the perfect field $K_\pi$.
+\end{proof}
+
+\subsection{Progression-first normalization, determinant splitting, and forced-gcd saving}
+Let $F = b + Q W$, where $Q \in \Fq[T]$ is squarefree of degree $m < N$, $\deg b < m$, and $W \in \mathcal{M}_w(\Fq)$ ($w := N - m$). We seek exponential cancellation for sums of $r \in \{1, 2\}$ M\"obius factors $\prod_{i=1}^r \mu(r_i + s_i W)$ arising from primitive pairwise nonproportional affine forms $F$ and $AF + B$ (with $\deg A = o(N)$, normalizing nonmonic outputs by their nonzero leading coefficients, which does not change $\mu$).
+
+\emph{Step 1: Forced-gcd stripping and odd-degree square-slope lift.}
+For each form $r_i + s_i W$, set $g_i := (r_i, s_i)$. If $g_i$ is not squarefree, $\mu(r_i + s_i W) = 0$ identically. Otherwise strip $g_i$ (retaining the coprimality indicator $\ind_{(r_i^0 + s_i^0 W,\, g_i) = 1}$), leaving the primitive form $r_i^0 + s_i^0 W$. Let $S_i$ be the monic squarefree kernel of $s_i^0$, so $S_i s_i^0(T) = C_i(T^2)$ for a polynomial $C_i(u) \in \Fq[u]$ (where $C_i$ is viewed directly as a polynomial in $u = T^2$, of degree $\frac{1}{2}(\deg s_i^0 + \deg S_i) \le \deg s_i - \deg g_i$). Because $(r_i^0, s_i^0) = 1$, every value of $r_i^0 + s_i^0 W$ is automatically coprime to $S_i$, so multiplying by $S_i$ changes its M\"obius sign only by $\mu(S_i)$. Fix a small parameter $\kappa > 0$ (chosen \emph{after} fixing the strict entropy margin below), choose an auxiliary monic irreducible $U$ (coprime to all slopes and stripped factors) of degree $b_U = \kappa N + O(1)$ such that $w + b_U$ is odd, discard the $O(q^{w - b_U})$ values where $U \mid (r_i^0 + s_i^0 W)$, and set $W' := U W$. Up to fixed signs, the M\"obius factors become those of the odd-degree polynomials
+\begin{equation}\label{eq:odd-lift}
+  Y_i := C_i(T^2) W' + U S_i r_i^0, \qquad
+  \deg Y_i \le \deg(r_i + s_i W) + \deg s_i - 2\deg g_i + O(\kappa N),
+\end{equation}
+saving \emph{twice} $\deg g_i$ (once from dividing out $g_i$, and once from the smaller kernel multiplier $S_i$). Writing $W' = E(u) + T V(u)$, $E(u) = P(u)^2 + u D(u)^2$ (with $P, D$ obtained via inverse Frobenius on coefficients), and $U S_i r_i^0 = J_i(u) + T K_i(u)$ ($u = T^2$), the endpoint coordinates are $E_i = C_i E + J_i$ and $V_i = C_i V + K_i$. Imposing $U \mid W'$ is a linear constraint of codimension $b_U$ on $(P, D, V)$ (equivalently an additive restriction of normalized Fourier $\ell^1$-norm $1$ on $P$), and expanding $\ind_{(\cdot, g_i) = 1}$ over divisors of $g_i$ introduces $q^{o(N)}$ affine constraints, leaving a free $P$-interval of $\Fq$-dimension $d = w/4 + O(\kappa N)$.
+
+\emph{Step 2: Exceptional derivative fibers, determinant splitting, and reduced Artin--Schreier trace function.}
+Fix a small $\varepsilon > 0$ (chosen after the strict entropy margin). As $V$ varies over its free interval of length $w/2 + O(\kappa N)$, the shifted derivative $V_i = C_i V + K_i$ lies in a progression modulo $C_i$:
+\begin{enumerate}[label=(\roman*)]
+  \item Any forced factor $(C_i, K_i)$ divides the squarefull part of $s_i^0$ (at primes of odd valuation in $s_i^0$, $U S_i r_i^0$ has a simple zero, so its derivative does not vanish there), hence has degree $\le 2\deg A = o(N)$. Strip it to write $v_i = c_i V + k_i$ with $(c_i, k_i) = 1$.
+  \item Splitting $V = R_0^2 + u R_1^2$ and fixing $R_1$, the polynomial $c_i v_i' + c_i' v_i = c_i^2 R_1^2 + (c_i k_i)'$ is fixed of degree $O(N)$ (vanishing identically with exponentially small probability in $R_1$). Every repeated prime power $\pi^e \parallel v_i$ ($e \ge 2$) contributes $\pi^{e-1}$ dividing $c_i v_i' + c_i' v_i$. By the divisor bound there are $q^{o(N)}$ candidate divisors $H$, each constraining $R_0$ modulo a polynomial of degree $\ge \deg H / 2$ inside an interval of dimension $w/4 + O(\kappa N)$, so total repeated-factor degree $> \varepsilon N$ is exponentially rare.
+  \item For $r = 2$, split into two cases according to the determinant $C_1 K_2 + C_2 K_1$:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{Disjoint derivatives ($C_1 K_2 + C_2 K_1 \ne 0$):} Common roots of $V_1, V_2$ away from $C_1 C_2$ divide the fixed nonzero polynomial $C_1 K_2 + C_2 K_1$ (degree $O(N)$), so shared roots of total degree $> \varepsilon N$ are exponentially rare.
+    \item \emph{Coincident derivatives ($C_1 K_2 + C_2 K_1 = 0$):} Here $V_1$ and $V_2$ share the same roots away from $C_1 C_2$, cutting the total geometric root count in half: $g \le \min(\deg V_1, \deg V_2) \le \frac{1}{2}(\deg V_1 + \deg V_2)$. Pole collisions divide $C_1 J_2 + C_2 J_1$, which cannot vanish identically (otherwise $Y_1$ and $Y_2$ would be proportional over $\Fq(T)$, contradicting $B \ne 0$).
+  \end{itemize}
+  \item \emph{Exact square-root Artin--Schreier reduction at retained simple factors $\pi \parallel V_i$ ($\pi \nmid C_1 C_2$):} Writing $E_i(u) = C_i(u)(P(u)^2 + u D(u)^2) + J_i(u)$, since $K_\pi$ is a perfect field of characteristic~$2$ with $C_i(\beta_\pi) \ne 0$, there is a unique $P_{0,i}(\beta_\pi) := \sqrt{\beta_\pi} D(\beta_\pi) + \sqrt{J_i(\beta_\pi)/C_i(\beta_\pi)} \in K_\pi$ such that
+  \[
+    E_i(\beta_\pi) = C_i(\beta_\pi)\bigl(P(\beta_\pi) - P_{0,i}(\beta_\pi)\bigr)^2.
+  \]
+  At $P(\beta_\pi) = P_{0,i}(\beta_\pi)$, $Y_i$ has a repeated root at $\sqrt{\beta_\pi}$ so $\mu(Y_i) = 0$; thus the local trace function $K_\pi \to \C$ vanishes at the puncture $P_{0,i}(\beta_\pi)$. Away from this puncture, substituting $E_i(\beta_\pi)$ into~\eqref{eq:simple-root} initially produces a double pole $(P(\beta_\pi) - P_{0,i})^{-2}$, which reduces inside $\Tr_{K_\pi/\Ft}$ (using $\Tr_{K_\pi/\Ft}(y^2) = \Tr_{K_\pi/\Ft}(y)$, i.e.\ reduction modulo $\wp(K_\pi)$) to the exact \emph{simple} Artin--Schreier reciprocal-pole phase
+  \begin{equation}\label{eq:reduced-local-phase}
+    \psi_{K_\pi}\!\left(\Res_{\beta_\pi}\Xi_{E_i, V_i}\right)
+    = \psi_{K_\pi}\!\left(\frac{\bigl(E_i'(\beta_\pi) + \sqrt{\beta_\pi}\,V_i'(\beta_\pi)\bigr)^{3/2}}
+                               {V_i'(\beta_\pi)\sqrt{C_i(\beta_\pi)}\,\bigl(P(\beta_\pi) - P_{0,i}(\beta_\pi)\bigr)}\right),
+  \end{equation}
+  whose numerator reduces as follows: because $E_i(u) = C_i(u) P(u)^2 + u C_i(u) D(u)^2 + J_i(u)$ and $(P^2)' = 0$ in characteristic~$2$, differentiating yields $E_i'(u) = C_i'(u) P(u)^2 + (u C_i(u) D(u)^2 + J_i(u))'$. Substituting $C_i'(u) P(u)^2 = \frac{C_i'(u)}{C_i(u)}(E_i(u) + u C_i(u) D(u)^2 + J_i(u))$ splits $E_i'(\beta_\pi) + \sqrt{\beta_\pi}V_i'(\beta_\pi) = \frac{C_i'(\beta_\pi)}{C_i(\beta_\pi)} E_i(\beta_\pi) + \alpha_i(\beta_\pi)$, where $\alpha_i(\beta_\pi)$ depends \emph{only} on $(V, D)$. Expanding the cube in~\eqref{eq:simple-root} therefore produces a polynomial part in $P(\beta_\pi)^2$ and $P(\beta_\pi)^4$---whose absolute trace is a pure affine additive character of $P(\beta_\pi)$---plus the pure reciprocal term $\alpha_i(\beta_\pi)^3 / (V_i'(\beta_\pi)^2 E_i(\beta_\pi))$, whose square root inside $\Tr_{K_\pi/\Ft}$ is the simple reciprocal pole $\alpha_i(\beta_\pi)^{3/2} / (V_i'(\beta_\pi)\sqrt{C_i(\beta_\pi)}(P(\beta_\pi) - P_{0,i}(\beta_\pi)))$. The residue $\alpha_i(\beta_\pi)$ vanishes for at most one residue class of $D \bmod \pi$, so bad residues of $D$ of total degree $> \varepsilon N$ are exponentially rare.
+\end{enumerate}
+
+The total degree of all excluded factors (forced gcds $(C_i, K_i)$, divisors of $C_1 C_2$ handled via the coprime factorizations, repeated factors $\pi^m \parallel V_i$, collision primes, and vanishing-residue primes) is $O((\kappa + \varepsilon)N)$; by Proposition~\ref{prop:berl-odd}\textup{(b)}, freezing $P \bmod \pi^m$ at every excluded factor imposes $O((\kappa + \varepsilon)N)$ linear constraints on $P$ (decomposing the $P$-sum into $q^{O((\kappa + \varepsilon)N)}$ affine translates of a free $P$-interval of dimension $d = w/4 - O((\kappa + \varepsilon)N)$). Every additive character on $P$ (including the polynomial part of the Artin--Schreier phase and Fourier expansion of $U \mid W'$) extends to the product of the retained residue fields whenever their total degree exceeds $d$, and is absorbed into the local trace functions without raising their conductor at finite poles.
+
+At each retained simple factor $\pi$, the local rank-$1$ sheaf is punctured at $1$ or $2$ distinct points with simple Artin--Schreier poles of nonzero residue (excluding geometrically trivial or linear Artin--Schreier factors) and slope $\le 1$ at $\infty$, giving Fourier conductor $2$ (one pole, local Betti polynomial $1 + 3Z$) or $4$ (two distinct poles, local Betti polynomial $1 + 5Z$). By Sawin--Shusterman~\cite[Theorem~1.3 and~\S4]{SS25}, the sum over the $d$-dimensional $P$-interval is bounded by
+\[
+  q^{(d + 1)/2} [Z^d](1 + c Z)^g \le q^{(d + 1)/2}\, c^d\, 2^{g\Hbin(d/g)}
+  \qquad (c = 3 \text{ for } 1 \text{ pole},\; c = 5 \text{ for } 2 \text{ poles}),
+\]
+where $g$ bounds the total degree of retained simple roots. This achieves an exponential saving $q^{-\eta N}$ whenever $\rho := d/g$ satisfies $K = \log_2 q > B_c(\rho) = 2(\Hbin(\rho)/\rho + \log_2 c)$. Choosing $\kappa, \varepsilon > 0$ sufficiently small relative to the strict entropy margin absorbs the $q^{O((\kappa + \varepsilon)N)}$ jet-freezing and $U$-enlargement losses, yielding $O_q(q^{w - \eta N})$ on the progression $F \equiv b \pmod Q$.
+
+\subsection{Asymmetric divisor switching and proof of Theorem~\ref{thm:char2-twins}}
+\begin{proof}[Proof of Theorem~\ref{thm:char2-twins}]
+Let $G(F) := AF + B$ (with $A \in \Fq^\times$ in part~\textup{(a)} and $\deg A \le d_0(N) = o(N)$ in part~\textup{(b)}; let $n := N + \deg A = \deg G(F)$). Fix a squarefree monic external modulus $Q_{\mathrm{ext}}$ with $\deg Q_{\mathrm{ext}} \le \theta N$ and an admissible residue class $b \bmod Q_{\mathrm{ext}}$ (so $(b(Ab + B), Q_{\mathrm{ext}}) = 1$; note that primes $\pi \mid (Q_{\mathrm{ext}}, AB)$ are allowed: since $(A, B) = 1$, $\pi \mid A$ implies $Ab + B \equiv B \not\equiv 0 \pmod\pi$ and $\pi \mid B$ implies $b(Ab+B) \equiv Ab^2 \pmod\pi$, so in both cases $\nu_{AB}(\pi) = 1$ and admissibility merely requires $\pi \nmid b$).
+
+Set $z := c_0\sqrt{N}$ and $Z_z := \prod_{\deg\pi \le z} \pi$. Preliminary sifting by $Z_z$ (via Bonferroni truncation at $c_1\sqrt{N}$ prime factors, contributing extra CRT degree $O(c_0 c_1 N)$ and factorial-moment error $O_q(e^{-c\sqrt{N}})$) removes all prime factors of degree $\le z$ from $F$ and $G(F)$. Furthermore, let $B_{\mathrm{big}}$ be the product of primes $\pi \mid B$ of degree $> z$; since $\deg B \le n$, $B_{\mathrm{big}}$ has at most $n/z = O(\sqrt{N})$ prime factors, so discarding $F$ with $(F, B_{\mathrm{big}}) > 1$ costs at most $O(N q^{N - \deg Q_{\mathrm{ext}} - z})$. On the remaining sifted set, $(F, G(F)) = 1$ holds identically (since any common prime factor divides $B$ and hence $Z_z B_{\mathrm{big}}$), and every repeated prime factor $\pi^2 \mid F$ or $\pi^2 \mid G(F)$ has $\deg\pi > z$, contributing a tail $O_q(q^{N - \deg Q_{\mathrm{ext}} - z})$.
+
+On squarefree sifted values with $(F, G(F)) = 1$, apply the asymmetric divisor switch with parameters $0 < x < y$, $t := x + y < 1 - \theta$: first split $\Lambda(G) = -\sum_{d \mid G} \mu(d)\deg d$ at cutoff $n - x N$ (so complementary monic divisors $u := \mathrm{monic}(G/d)$ satisfy $\deg u < x N$ cleanly, without any $\deg A$ offset!), and in the complementary branch split $\Lambda(F) = -\sum_{d' \mid F}\mu(d')\deg d'$ at cutoff $(1 - y)N$ (so complementary monic divisors $v := F/d'$ satisfy $\deg v < y N$). Because $(F, G) = 1$ and $(Q_{\mathrm{ext}}, F G) = 1$ on the sifted set, every divisor pair $(d, 1)$, $(u, d')$, or $(u, v)$ is pairwise coprime and coprime to $Q_{\mathrm{ext}}$, so the joint CRT modulus is a direct coprime product ($Q = Q_{\mathrm{ext}} d$, $Q_{\mathrm{ext}} u d'$, or $Q_{\mathrm{ext}} u v$) determining a unique residue class $F \equiv b_Q \pmod Q$ with exact forced gcds $g_G = u$ and $g_F = v$! This yields three switched sums:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \emph{Direct prime branch:} $\sum_{\deg d \le n - x N} \mu(d)\deg d \sum_{F \equiv b_{Q_{\mathrm{ext}} d}} \Lambda(F)$. Subtracting the principal term of Sawin's one-prime progression estimate~\cite[Lemma~8.15]{Saw21} (modulus degree $\le (1 - x + \theta)N + \deg A$), each $d$ has remainder $\ll q^{N - \deg Q_{\mathrm{ext}} - \deg d - \eta N}$ whenever $K > P(x - \theta)$. Summing over the $\le q^D$ monic $d$ of each degree $D \le n - x N$ cancels $q^D \cdot q^{-D} = 1$, leaving total remainder $\ll N^2 q^{N - \deg Q_{\mathrm{ext}} - \eta N}$.
+  \item \emph{One-sign branch:} $\sum_{\deg u < x N} \sum_{\deg d' \le (1 - y)N} \mu(u)\mu(d')\deg d' \sum_{F \equiv b_{Q_{\mathrm{ext}} u d'}} \mu(G(F))$. Write $l := \deg u / N < x$ and $j := \deg d' / N \le 1 - y$, so $m/N \le \theta + l + j$ and exact forced gcd is $g_G = u$ ($\deg g_G = l N$).
+  \begin{itemize}[leftmargin=1.5em]
+    \item \emph{General affine:} By~\eqref{eq:odd-lift}, $\deg V_G \le \frac{1}{2}(N + m - 2l N) + O(\kappa N) = \frac{1}{2}(1 + \theta + j - l)N + O(\kappa N)$, while $d = \frac{1}{4}(1 - \theta - l - j)N - O((\kappa + \varepsilon)N)$. The ratio $\rho(l, j) := \frac{1 - \theta - l - j}{2(1 + \theta + j - l)}$ has $\partial_j \rho < 0$ and $\partial_l \rho = \frac{-(\theta + j)}{(1 + \theta + j - l)^2} \le 0$, so $\rho(l, j)$ is minimized over $0 \le l \le x, 0 \le j \le 1 - y$ at the corner $(l, j) = (x, 1 - y)$, giving $\rho \ge \frac{y - x - \theta}{2(2 + \theta - x - y)}$ and test $K > B_3\bigl(\frac{y - x - \theta}{2(2 + \theta - x - y)}\bigr)$.
+    \item \emph{Scalar ($A \in \Fq^\times$):} Here $G = AF + B$ runs over a progression modulo $Q = Q_{\mathrm{ext}} u d'$, and stripping the exact forced gcd $g_G = u$ leaves $G_1 = G/u$ of degree $N - l N$ in a unit progression modulo $Q_{\mathrm{ext}} d'$ of free degree $(1 - \theta - l - j)N$, with ratio $\frac{1 - \theta - l - j}{1 - l} = 1 - \frac{\theta + j}{1 - l}$, which decreases in both $l$ and $j$ and attains its minimum $\frac{y - x - \theta}{1 - x}$ at $(l, j) = (x, 1 - y)$! Restoring $\ind_{(G_1, u) = 1}$ via the exact convolution $\mu(G_1)\ind_{(G_1, u)=1} = \sum_{s \mid G_1,\, s \text{ } u\text{-smooth}} \mu(G_1/s)$ splits $u$-smooth divisors $s$ into $\deg s \le \delta N$ (shortening the free degree by at most $\delta N$, absorbed into the strict entropy slack of Sawin~\cite[Lemma~8.2]{Saw21}) and $\deg s > \delta N$ (since every prime dividing $u$ has degree $> z = c_0\sqrt{N}$, $u$ has $\le N/z = O(\sqrt{N})$ prime factors, so there are $2^{O(\sqrt{N}\log N)} = q^{o(N)}$ such $u$-smooth $s$, yielding tail $\ll q^{N - \deg Q - \delta N + o(N)}$). Thus $K > M\bigl(\frac{y - x - \theta}{1 - x}\bigr)$ yields an exponential saving per pair $(u, d')$, and summing over $\le q^{\deg u + \deg d'}$ pairs cancels $q^{-\deg u - \deg d'}$ cleanly!
+  \end{itemize}
+  \item \emph{Two-sign branch:} $\sum_{\deg u < x N} \sum_{\deg v < y N} \mu(u)\mu(v)\deg u \deg v \sum_{F \equiv b_{Q_{\mathrm{ext}} u v}} \mu(F)\mu(G(F))$. Here $g_G = u$, $g_F = v$, and $m = \deg Q_{\mathrm{ext}} + \deg u + \deg v$, so~\eqref{eq:odd-lift} cancels $\deg u + \deg v$ identically:
+  \[
+    \deg V_1 + \deg V_2
+    \le N + m - \deg u - \deg v + O(\kappa N)
+    \le (1 + \theta)N + O(\kappa N),
+  \]
+  while $d \ge \frac{1 - \theta - t}{4}N - O((\kappa + \varepsilon)N)$. Determinant splitting yields $K > B_3\bigl(\frac{1 - \theta - t}{4(1 + \theta)}\bigr)$ (disjoint derivatives) and $K > B_5\bigl(\frac{1 - \theta - t}{2(1 + \theta)}\bigr)$ (coincident derivatives, which is strictly weaker since $1 + 5Z \preceq (1 + 3Z)^2 \implies B_5(2\rho) < B_3(\rho)$). Again summing over $\le q^{\deg u + \deg v}$ pairs cancels $q^{-\deg u - \deg v}$ and leaves global remainder $\ll N^4 q^{N - \deg Q_{\mathrm{ext}} - \eta N}$.
+\end{enumerate}
+
+For rational $s = A/B$ (putting $U_0 := 2B - A$, $W_0 := 2(B - A)$), the entropy inequalities convert to exact integer-power comparisons:
+\begin{align}\label{eq:int-pow-tests}
+  K > P(s) &\iff 2^{K A} A^{2A} W_0^{2 W_0} > 2^{W_0} U_0^{2 U_0}, \nonumber \\
+  K > M(s) &\iff 2^{K A} A^{2A} W_0^{2 W_0} > U_0^{2 U_0}, \\
+  K > B_c(s) &\iff 2^{K A} A^{2A} (B - A)^{2(B - A)} > c^{2A} B^{2B}. \nonumber
+\end{align}
+All required tests pass strictly at:
+\begin{itemize}[leftmargin=2em]
+  \item Scalar $K = 13$ ($q = 8{,}192$): $(x, y, \theta) = (2/7, 5/14, 0)$ and $(0.293, 0.346, 0.012)$;
+  \item General affine $K = 14$ ($q = 16{,}384$): $(x, y, \theta) = (3/11, 5/11, 0)$ and $(7/25, 9/20, 1/100)$.
+\end{itemize}
+Eliminating $x > \theta + p$, $y > x + \theta + u(1 - x)$, and $x + y < 1 - \theta - 4r(1 + \theta)$ yields~\eqref{eq:theta-bound}; replacing the one-sign scalar bound by $y - x > \theta + 2r(2 + \theta - x - y)$ yields~\eqref{eq:theta-affine}, and both tend to $1/4$ as $K \to \infty$ (since $p, u, r \to 0$).
+
+The principal term from Branch~\textup{(I)} (with presieving by $Z_z$ and external congruence modulo $Q_{\mathrm{ext}}$) is evaluated by Cauchy's integral formula on $|w| = \exp(1/z)$ for the truncated logarithmic derivative of $\prod_{\pi \nmid Z_z Q_{\mathrm{ext}} AB}(1 - w^{\deg\pi}/(|\pi| - 1))$: primes $\pi \mid AB$ of degree $> z$ contribute relative error $O((N/z)(e^{1/z}/q)^z) = O(e^{-c\sqrt{N}})$ (and primes $\pi \mid Q_{\mathrm{ext}}$ contribute the exact admissible factor $(1 - \nu_{AB}(\pi)/|\pi|)^{-1}$, including $\pi \mid (Q_{\mathrm{ext}}, AB)$ where $\nu_{AB}(\pi) = 1$), yielding~\eqref{eq:scalar-ap-asymp} and~\eqref{eq:affine-2form}.
+
+Finally, for the all-degrees Goldbach multiplier $q$ in part~\textup{(b)}, pairs with $\deg U = N - k < N = \deg V$ reverse to $V^*(T) = T^k U^*(T) + M^*(T)$, where $M^*(0) = \lc(M) \ne 0$ for all $\deg M = N$. For both reversed polynomials to attain their exact degrees, the leading coefficient $a := U(0)$ of $U^*$ must satisfy $a \in \Fq^\times$ and $a \ne M(0)$ (giving $q - 2$ choices if $M(0) \ne 0$, and $q - 1$ choices if $M(0) = 0$). Applying~\eqref{eq:affine-2form} (with $A = T^k$, $B = M^*$) to each $1 \le k \le 4\log_q N$ and each admissible $a$ yields the singular series $\frakS_q(T M^*)$. Using the exact Euler-factor ratio
+\[
+  \frac{\frakS_q(T M^*)}{\frakS_q(M)}
+  = \begin{cases}
+      (q - 1)/(q - 2) & \text{if } M(0) \ne 0, \\
+      1 & \text{if } M(0) = 0,
+    \end{cases}
+\]
+the sum over admissible $a$ equals $(q - 1)\frakS_q(M)$ in \emph{both} cases! Summing $1 \le k \le 4\log_q N$ gives $(q - 1)\sum_{k \ge 1} q^{-k} = 1 + O(N^{-4})$ copies of $\frac{q^N}{N^2}\frakS_q(M)$, while the omitted tail $k > 4\log_q N$ has trivial count $\le q \cdot q^{N - 4\log_q N} = q^{N+1}/N^4 = o(q^N/N^2)$. Swapping $(U, V)$ adds a second copy, producing $(q - 2) + 1 + 1 = q$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:chowla-affine}}
+\begin{proof}[Proof of Theorem~\ref{thm:chowla-affine}]
+\emph{Part \textup{(a)}.} Apply the progression-first normalization~\eqref{eq:odd-lift} simultaneously to $L_1, \dots, L_k$ modulo $Q$ ($\deg Q \le t N$), with small $\kappa, \varepsilon > 0$ chosen after the strict entropy slack. Group the $k$ transformed endpoints by their rational function $K_i/C_i$; between distinct groups use the nonzero determinant $C_i K_j + C_j K_i$, and within each group use $C_i J_j + C_j J_i$. At any retained simple factor $\pi$ belonging to $j$ endpoints, the local rank-$1$ sheaf has $j$ distinct simple Artin--Schreier poles and Fourier conductor $2j$, contributing $1 + (2j + 1)Z$. Since $1 + (2j + 1)Z \preceq (1 + 3Z)^j$ coefficientwise for every $j \ge 1$, the trace-sum coefficient is bounded by $[Z^d](1 + 3Z)^g$ with $d = (1 - t)N/4 - O((\kappa + \varepsilon)N)$ and $g \le k(1 + t)N/2 + O(\kappa N)$, giving limiting ratio $\frac{1 - t}{2k(1 + t)}$ and threshold $K > B_3\bigl(\frac{1 - t}{2k(1 + t)}\bigr)$. At $t = 0$, the exact integer-power test~\eqref{eq:int-pow-tests} gives $q \ge 2^{11}, 2^{12}, 2^{13}$ for $k = 3, 4, 5$.
+
+\emph{Part \textup{(b)}.} Write $A_i = S_i R_i^2$ (absorbing scalar squares, $S_i$ monic squarefree) and fix a small $\kappa > 0$ (chosen after the strict entropy slack $K > B_3(\theta/(2k))$). Choose an auxiliary monic irreducible $\pi$ of degree $b_\pi = \kappa N + O(1)$ such that $N + b_\pi$ is odd and $\pi$ divides none of the slopes $A_i$ or pairwise determinants $A_i B_j + A_j B_i$. Discarding the $O_k(q^{h - b_\pi}) = O_k(q^{h - \kappa N})$ elements $F \in F_0 + \Fq[T]_{<h}$ where $\pi \mid L_i(F)$ for some $i$ gives an \emph{exponential} error saving. Split the remaining interval into residue classes $F = F_0 + z + \pi g$ ($\deg z < b_\pi$, $\deg g < h - b_\pi$). Multiplying $L_i(F)$ by $S_i \pi$ (coprime to $L_i(F)$) changes $\mu(L_i(F))$ by a fixed sign and yields
+\begin{equation}\label{eq:aux-prime-lift}
+  S_i \pi L_i(F) = (\pi S_i R_i)^2 g + S_i \pi\bigl(A_i(F_0 + z) + B_i\bigr).
+\end{equation}
+Every endpoint has odd degree (since $\deg A_i + \deg S_i$ is even), and for every $i \ne j$ the difference of intercept-to-slope ratios is $\pi^{-1}(B_i/A_i - B_j/A_j)$, which has a simple pole at $\pi$ and hence nonzero derivative! Thus \emph{every} pair is forced into the disjoint-derivative case, with free $P$-dimension $d = (h - b_\pi)/4 - O(\varepsilon N) = (\theta/4 - O(\kappa + \varepsilon))N$ and total simple-root degree $g \le k(N + O(\kappa N))/2$. For sufficiently small $\kappa, \varepsilon > 0$, $K > B_3(\theta/(2k))$ yields the exponential saving $O_{q,k,\theta,L_i}(q^{h - \eta N})$.
+
+For the $2^k$ sign-pattern densities, expand $\prod_{i=1}^k \frac{1}{2}(\mu^2(L_i(F)) + \epsilon_i \mu(L_i(F))) = 2^{-k} \sum_{S \subseteq [k]} (\prod_{i \in S}\epsilon_i)\prod_{i \in S}\mu(L_i(F))\prod_{j \notin S}\mu^2(L_j(F))$. Pre-sieve squarefreeness at all primes $\rho$ of degree $\le z = c_0\sqrt{N}$ by fixing admissible $\rho^2$-classes (costing $O(c_0^2 N)$ codimension, absorbed into the strict slack). The remaining large-square tail ($\exists j, \exists \rho$ with $\deg\rho > z$ and $\rho^2 \mid L_j(F)$) is $o(q^h)$ uniformly: primes $z < \deg\rho \le h/2$ contribute $\ll \sum_{\deg\rho > z} q^{h - 2\deg\rho} \ll q^{h - z}$, while for $\deg\rho > h/2$, $\rho^2 \mid L_j(F) \implies \rho \mid L_j'(F)$: the zero-derivative fiber $L_j'(F) = 0$ has size $O(q^{h/2})$, and for nonzero $L_j'(F)$ there are $q^{o(N)}$ candidate prime divisors $\rho \mid L_j'(F)$ of degree $> h/2$, each constraining the even coefficients of $F$ modulo $\rho^2$ (degree $> h$) to at most one value! On the pre-sieved classes, the empty subset $S = \emptyset$ produces the exact local Euler product, while every nonempty subset $S \subseteq [k]$ (including singletons $|S| = 1$) satisfies $B_3(\theta/(2|S|)) \le B_3(\theta/(2k)) < K$ and cancels by the short-interval estimate above.
+\end{proof}
+
+%======================================================================
+\section{Odd-Characteristic Unified Threshold: Proof of Theorem~\ref{thm:odd-char}}\label{sec:odd}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd-char}]
+Let $p \ge 3$ be an odd prime and $q = p^a$ ($K := \log_2 q$). Apply the asymmetric divisor switch of Section~\ref{sec:char2} to $F \in \MN(\Fq)$ and $G(F) = AF + B$ ($n := N + \deg A$, $\deg A \le d_0(N) = o(N)$) in an admissible squarefree progression $F \equiv b \pmod{Q_{\mathrm{ext}}}$ of degree $\le \theta N$, with cutoffs $n - x N$ on $G$ and $(1 - y)N$ on $F$ ($0 < x < y$, $v := y - x > 0$, $x + y < 1 - \theta$). After presieving primes $\le z = c_0\sqrt{N}$ and discarding $(F, B_{\mathrm{big}}) > 1$, the joint CRT moduli are direct coprime products with exact forced gcds $g_G = u$ ($\deg u < x N$) and $g_F = v_0$ ($\deg v_0 < y N$):
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Direct prime branch:} Sawin's characteristic-independent bound~\cite[Lemma~8.15]{Saw21} requires $K > P(x - \theta)$, i.e.\ $x > \theta + X$ where $X := P^{-1}(K)$.
+  \item \emph{One-sign scalar branch ($A \in \Fq^\times$):} As in Section~\ref{sec:char2}, stripping the exact forced gcd $u$ and invoking Sawin~\cite[Lemma~8.2]{Saw21} (handling $u$-smooth divisors exactly as above) requires $K > M\bigl(\frac{v - \theta}{1 - x}\bigr)$, i.e.\ $v > \theta + (1 - x)M^{-1}(K)$.
+  \item \emph{Two-sign branch and general-affine one-sign branch (via~\cite[Theorem~4.5]{SS22}):} For any coprime primitive affine forms $r_i^0 + s_i^0 W$ ($i = 1, \dots, j$, $j \in \{1, 2\}$, nonproportional slopes) over $W \in \mathcal{M}_w(\Fq)$ with $w = N - m$, we fix one additional top coefficient (so $\deg W = w - 1$ and $\deg r_i^0 \ne \deg W + \deg s_i^0$, verifying the nondegeneracy hypothesis of~\cite[Theorem~4.5]{SS22}) and expand the stripped coprimality indicators $\ind_{(\cdot, g_i) = 1}$ over $q^{o(N)}$ divisors. Let $d_1 := \deg g_1$ and $d_2 := \deg g_2$ be the stripped forced-gcd degrees. Because the reduced slope has degree $\le m - d_i + o(N)$ and reduced endpoint has degree $\le N - d_i + o(N)$, the squarefree conductor $g$ of the local trace sheaf in~\cite[eqs.~(2.22)--(2.25), (4.21)--(4.27)]{SS22} (coming from the rational derivative numerators $(s_i^0)^2(W + r_i^0/s_i^0)'$) satisfies
+  \[
+    g \le \sum_{i=1}^j (N + m - 2 d_i) + o(N).
+  \]
+  In the two-sign branch ($j = 2$, $m \le \theta N + d_1 + d_2$), $d_1 + d_2$ cancels identically to yield $g \le 2(1 + \theta)N + o(N)$, while the free Frobenius interval in~\cite[Lemma~3.2]{SS22} has length $d_0 = (1 - \theta - 2x - v)N/p - o(N)$. Retaining the binomial coefficient $(1 + \sqrt{q})\binom{g - 1}{d_0} q^{d_0/2}$ from~\cite[eq.~(2.25)]{SS22} (before loosening to $e/r$) gives an exponential power saving whenever $K > B_1(d_0/g)$, i.e.
+  \begin{equation}\label{eq:odd-two-sign-th}
+    \frac{1 - \theta - 2x - v}{2p(1 + \theta)} > r := B_1^{-1}(K)
+    \quad\Longleftrightarrow\quad
+    1 - \theta - 2x - v > 2 c (1 + \theta) \qquad (c := p r).
+  \end{equation}
+  In the general-affine one-sign branch ($j = 1$, $d_1 = l N$, $m/N \le \theta + l + j_1$ with $l \le x$, $j_1 \le 1 - y$), the ratio $d_0/g \ge \frac{1 - \theta - l - j_1}{p(1 + \theta + j_1 - l)}$ decreases in both $l$ and $j_1$ (by the same derivative check as in Section~\ref{sec:char2}) and is minimized at $(l, j_1) = (x, 1 - y)$, requiring $\frac{v - \theta}{p(2 + \theta - 2x - v)} > r$, i.e.
+  \begin{equation}\label{eq:odd-one-sign-th}
+    v > \frac{\theta(1 + c) + 2c(1 - x)}{1 + c} = \theta + \frac{2c}{1 + c}(1 - x).
+  \end{equation}
+\end{itemize}
+
+Set $\theta = 0$ first. We seek $(x, v)$ with $x > X$, $v > (1 - x)U$, and $2x + v < 1 - 2c$, which is feasible if and only if there exists $x > X$ with $\phi(x) := 2x + (1 - x)U < 1 - 2c$. Because $U < 1 < 2$ whenever $1 - 2c > 0$, $\phi(x) = U + (2 - U)x$ is \emph{strictly increasing} in $x$; hence feasibility is equivalent to $\phi(X) < 1 - 2c$, which is precisely~\eqref{eq:odd-criterion}! When~\eqref{eq:odd-criterion} holds with strict slack, solving the explicit $\theta$-inequalities $x > \theta + X$, $v > \theta + (1 - x)U$, and~\eqref{eq:odd-two-sign-th} gives a strictly positive AP level
+\[
+  \theta(q) := \frac{1 - 2X - (1 - X)U - 2c}{4 + 2c - U} > 0,
+\]
+which tends to $1/4$ as $a \to \infty$ at fixed $p$ (since $K = a\log_2 p \to \infty$ forces $X, U, c \to 0$).
+
+\emph{Monotonicity in $a$ and along $q = p^a$ ($a \ge 3$), and boundary certification.}
+At fixed $p$, increasing $a$ increases $K = a\log_2 p$ and strictly decreases $X, r, U$, so every $a \ge a_{\min}(p)$ passes. Now fix $a \ge 3$ and vary $p \ge 3$. Since $p^a \ge 3^3 = 27 > 2^4 = 16$, we have $K = a\log_2 p > 4 = B_1(1/2)$, forcing $0 < r = B_1^{-1}(K) < 1/2$ identically! Implicit differentiation of $2\Hbin(r)/r = a\log_2 p$ (using $\frac{d}{dr}(\Hbin(r)/r) = \frac{\log_2(1 - r)}{r^2}$) yields
+\begin{equation}\label{eq:odd-monotone}
+  \frac{d\log(p r)}{d\log p}
+  = 1 + \frac{a r}{2\log(1 - r)} < 0
+  \qquad \text{for all } a \ge 3 \text{ and } 0 < r \le \frac{1}{2},
+\end{equation}
+because the convexity bound $-\frac{\log(1 - r)}{r} \le \frac{\log 2}{1/2} = 2\log 2$ on $(0, 1/2]$ implies $\frac{r}{\log(1 - r)} \le -\frac{1}{2\log 2}$, whence $1 + \frac{a r}{2\log(1 - r)} \le 1 - \frac{3}{4\log 2} < -0.082 < 0$! (For $q \le p^2$, $2^{\Hbin(r)/r} \ge 1/r$ forces $2pr \ge 2$, so~\eqref{eq:odd-criterion} never holds.) Thus for every fixed $a \ge 3$, once~\eqref{eq:odd-criterion} passes at $p_0$, it passes for every $p \ge p_0$.
+
+Checking exact integer-power inequalities (replacing $2^K$ by $q = p^a$ in~\eqref{eq:int-pow-tests}) at every finite crossing boundary:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Scalar:} passes at $3^8, 5^6, 7^5, 11^5, 13^4, 79^3$ and fails at $3^7, 5^5, 7^4, 11^4, 73^3$ (e.g.\ lower witnesses $(1/3, 1/18, 1/10)$ at $3^7$, $(8/25, 1/22, 1/12)$ at $5^5$, $(31/100, 1/23, 1/12)$ at $7^4$, $(29/112, 1/46, 1/24)$ at $11^4$, and $(1009/5623, 1/230, 45/5197)$ at $73^3$);
+  \item \emph{General affine:} passes at $3^8, 5^6, 7^5, 11^5, 13^5, 17^4, 173^3$ and fails at $3^7, 5^5, 7^4, 11^4, 13^4$ (via $(23/100, 1/65)$ giving $c \ge 1/5$, $U \ge 1/3$) and $167^3$ (via $(1167/8159, 15/11926, 5010/14431)$).
+\end{itemize}
+In both columns, the largest failing ratio $q / p^2 = p^{a_{\min}(p) - 3}$ across all odd primes $p \ge 3$ is $3^{8 - 3} = 243$, proving that $q > 243\,p^2$ implies~\eqref{eq:odd-criterion} universally! Finally, solving~\eqref{eq:odd-criterion} continuously along $q = C p^2$ as $p \to \infty$ gives $X, M^{-1}(K) \to 0$ while $2^{\Hbin(r)/r} = (e/r)(1 + O(r))$ gives $c = pr \sim e/\sqrt{C}$, so $1 - 2c > 0 \iff C > 4e^2 \approx 29.556$.
+\end{proof}
+
+%======================================================================
+\section{Mixed-Dimension Selberg \texorpdfstring{$(P_1, P_1, P_4)$}{(P1,P1,P4)} and Certified Dual \texorpdfstring{$P_3$}{P3} Obstruction}\label{sec:mixed-selberg}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:p1p1p4}]
+\emph{Part \textup{(a)}.} Let $N$ be the output degree of $L_3(F)$ (up to $O(1)$), let $a \in (0, 1/4)$ be a strictly available two-form AP level for $(L_1, L_2)$ and $b \in (0, 1)$ a strictly available one-form AP level for $L_1(F) = F$ alone (from Theorems~\ref{thm:char2-twins}--\ref{thm:odd-char} and Sawin~\cite[Lemma~8.15]{Saw21}). Choose sieve parameters $0 < u < v$ satisfying $a v > 2$ and $1/u < b$, and set $z := q^{N/v}$. Consider the strong two-prime sequence $\mathcal{A} := \{L_3(F) : F \in \MN,\; L_1(F), L_2(F) \text{ irreducible}\}$ of size $Y \sim \frakS_{\{1,2\}} q^N / N^2$.
+
+Let $f(s), F(s)$ denote the standard linear-sieve lower and upper functions (satisfying $F(s) = 2e^{\gamma_E}/s$ on $(0, 3]$, $f(s) = 0$ on $(0, 2]$, $(s f(s))' = F(s - 1)$ for $s > 2$, and $(s F(s))' = f(s - 1)$ for $s > 3$), and put $f_0(s) := s f(s)/(2e^{\gamma_E})$ and $F_0(s) := s F(s)/(2e^{\gamma_E})$. Applying the linear lower sieve at level $a$ to $\mathcal{A}$ gives $S(\mathcal{A}, z) \ge (1 - o(1)) Y V_3(z) f(a v)$, where $V_3(z) := \prod_{\deg\pi < N/v}(1 - g_3(\pi))$ is the conditional local density of avoiding $L_3 \equiv 0 \pmod\pi$ given $(L_1 L_2, \pi) = 1$.
+
+To upper-bound a marked-prime sum $\sum_{\deg\rho = t N} S(\mathcal{A}_\rho, z)$ ($1/v \le t \le 1/u$):
+\begin{enumerate}[label=(\roman*)]
+  \item For $t < a$, the linear upper sieve on $\mathcal{A}_\rho$ at remaining level $a - t$ yields $S(\mathcal{A}_\rho, z) \le (1 + o(1)) Y V_3(z) g_3(\rho) F((a - t)v)$.
+  \item For every $t \in [1/v, 1/u]$ (and especially $t \ge a$), enlarge the condition "$L_1(F), L_2(F)$ both irreducible" to the superset "$L_1(F)$ irreducible" (weighted by the nonnegative majorant $\Lambda(L_1(F))/\deg L_1(F)$ to eliminate prime-power subtractions) and sift $L_2(F) L_3(F)$ by a \emph{mixed-dimension Selberg upper sieve} of level $y := \frac{1}{2}(b - t)v$ supported on squarefree divisors $d$ of degree $\le \frac{1}{2}(b - t)N$:
+  \begin{itemize}[leftmargin=1.5em]
+    \item for $\deg\pi < N/v$: forbid both $L_2(F) \equiv 0$ and $L_3(F) \equiv 0 \pmod\pi$ (generically $g(\pi) = 2/(|\pi| - 1)$);
+    \item for $N/v \le \deg\pi \le \frac{1}{2}(b - t)N$: forbid only $L_2(F) \equiv 0 \pmod\pi$ (generically $g(\pi) = 1/(|\pi| - 1)$; since $b < 1$, every irreducible $L_2(F)$ of degree $N + O(1)$ has no prime factor in this range and survives the sieve!).
+  \end{itemize}
+  For primes dividing the slopes, pairwise determinants, or the mark $\rho$, $g(\pi)$ is the exact admissible fraction of forbidden unit classes modulo $\pi$ (vanishing if no class is forbidden, and differing from the generic value at finitely many primes plus $\rho$, which alters the Selberg denominator by $1 + O(|\rho|^{-1})$). Since every modulus $\rho[d_1, d_2]$ has degree $\le b N$, Sawin's one-prime AP bound absorbs the summed remainders with a power saving (summing over $q^{o(N)}$ divisor multiplicities).
+\end{enumerate}
+
+Let $V_2(z) := \prod_{\deg\pi < N/v}(1 - g(\pi))$, $\rho_{\mathrm{D}}$ the Dickman function, and $I(y) := \int_0^y (y - s)\rho_{\mathrm{D}}(s)\,ds$. Multiplying the Selberg denominator $G(z^y) := \sum_{\deg d \le y\log_q z}\mu^2(d)\prod_{\pi \mid d}\frac{g(\pi)}{1 - g(\pi)}$ by $V_2(z)$, the Laplace transform of the limiting divisor-degree measure (in units of $\log_q z = N/v$) is
+\[
+  \exp\!\left(2\int_0^1 \frac{e^{-sx} - 1}{x}\,dx + \int_1^\infty \frac{e^{-sx}}{x}\,dx\right)
+  = \frac{e^{-\gamma_E}}{s}\exp\!\left(\int_0^1 \frac{e^{-sx} - 1}{x}\,dx\right),
+\]
+so by Perron/Tauberian inversion $G(z^y) \sim V_2(z)^{-1} e^{-2\gamma_E} I(y)$. Comparing the two-prime density against the single-prime density via the exact local identity $\Pr(\text{avoid } L_2, L_3 \mid \pi \nmid L_1) = \Pr(\text{avoid } L_2 \mid \pi \nmid L_1)\cdot \Pr(\text{avoid } L_3 \mid \pi \nmid L_1 L_2)$ cancels the singular series and both Euler constants, yielding the common-unit Richert credit and hybrid marked-prime kernel:
+\begin{equation}\label{eq:mixed-richert}
+  C_v := \frac{2 f_0(a v)}{a}, \qquad
+  K_v(t) := \min\!\left\{\frac{2 F_0\bigl((a - t)v\bigr)}{a - t},\; \frac{v^2}{I\bigl((b - t)v/2\bigr)}\right\}, \qquad
+  \mathcal{R}(u, v) := u + \frac{1}{C_v}\int_{1/v}^{1/u} (1 - u t) K_v(t)\,\frac{dt}{t}
+\end{equation}
+(omitting the first branch for $t \ge a$). Whenever $\mathcal{R}(u, v) < r + 1$, Richert's weight certifies $\Omega(L_3(F)) \le r$ for $\gg_{q, A_i} q^N / N^3$ inputs (repeated prime factors of degree $\ge N/v$ contribute $O_q(q^{N - N/v})$).
+
+In characteristic~$2$, Sawin~\cite[Lemma~8.15]{Saw21} permits $b < 1 - P^{-1}(K)$, while~\eqref{eq:theta-bound} and~\eqref{eq:theta-affine} provide explicit scalar and general-affine two-form AP levels $a < \theta_{\mathrm{sc}}(K)$ and $a < \theta_{\mathrm{af}}(K)$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{$K = 32$ ($q = 2^{32}$, $(P_1, P_1, P_4)$):} Exact integer-power checks certify $P^{-1}(32) < 8949/10^5$, $M^{-1}(32) < 1/12000$, and $B_3^{-1}(32) < 1/8000$, which by~\eqref{eq:theta-affine} permits $(a, b) = (0.20498, 0.91051)$ for \emph{both} scalar and general-affine budgets. Outward-rounded integer recurrences (lower-bounding $f_0$ and $I$ via left Riemann sums, upper-bounding $F_0$ via right sums, scale $Q = 10^{16}$, step $n = 8{,}000$, $J = 40{,}000$ quadrature bins) at $(u, v, r) = (2.564, 28.4, 4)$ certify credit $388{,}342{,}748{,}921{,}395{,}055 >$ debit $387{,}173{,}327{,}077{,}828{,}324$ (margin $+1{,}169{,}421{,}843{,}566{,}731 > 0$).
+  \item \emph{$K = 19$ ($q = 2^{19}$, $(P_1, P_1, P_5)$):} Exact checks certify $P^{-1}(19) < 17425/10^5$, $M^{-1}(19) < 75/10^4$, and $B_3^{-1}(19) < 112/10^4$, permitting $b = 0.82575$ with $a = 0.1487$ (scalar) and $a = 0.1425$ (general affine). Outward-rounded quadrature ($Q = 10^{16}, n = 8{,}000, J = 40{,}000$) certifies:
+  \begin{itemize}[leftmargin=1.5em]
+    \item scalar $(u, v) = (2.85, 40.75)$: credit $780{,}044{,}104{,}287{,}072{,}771 >$ debit $747{,}258{,}959{,}666{,}926{,}910$ (margin $+32{,}785{,}144{,}620{,}145{,}861 > 0$);
+    \item general affine $(u, v) = (2.85, 43)$: credit $760{,}409{,}978{,}729{,}436{,}044 >$ debit $749{,}195{,}495{,}472{,}579{,}177$ (margin $+11{,}214{,}483{,}256{,}856{,}867 > 0$).
+  \end{itemize}
+\end{itemize}
+In odd characteristic, $a \uparrow 1/4$ and $b \uparrow 1$ as $q = p^a \to \infty$, so the same certificate gives $(P_1, P_1, P_4)$ for sufficiently large extension degree.
+
+\emph{Part \textup{(b)}.} At ideal levels $(a, b) = (1/4, 1)$, if $v \le 8$ then $a v \le 2$, so $f_0(a v) = 0$ and the lower-sieve credit $C_v$ vanishes identically. For $v > 8$, put $k_v(t) := K_v(t)/(t C_v)$. Any nonnegative one-mark degree weight $w(t) \ge 0$ eliminating $4$-factor outputs satisfies $\sum_{i=1}^4 w(t_i) \ge 1$ whenever $t_i \ge z_0 := 1/v$ and $\sum t_i = 1$, and certifies $P_3$ only if $\int_{z_0}^{1} w(t) k_v(t)\,dt < 1$. For any threshold $A \in [z_0, 1/4]$, form the dual $4$-factor measure combining:
+\begin{itemize}[leftmargin=2em]
+  \item $(t, t, t, 1 - 3t)$ on $z_0 \le t \le A$ with density $d_1(t) := \min\{k_v(t)/3,\, 3 k_v(1 - 3t)\}$, and
+  \item $(t, t, 1/2 - t, 1/2 - t)$ on $A \le t \le 1/4$ with density $d_2(t) := \frac{1}{2}\min\{k_v(t),\, k_v(1/2 - t)\}$.
+\end{itemize}
+Because $1 - 3A \ge 1/2 - A$, the marginal intervals $[z_0, A]$, $[A, 1/4]$, $[1/4, 1/2 - A]$, and $[1 - 3A, 1 - 3z_0]$ are pairwise disjoint up to endpoints and every marginal density is $\le k_v(t)$, so integrating $\sum_{i=1}^4 w(t_i) \ge 1$ yields $\int w k_v \ge M_{\mathrm{dual}}(v) := \sup_{A \in [z_0, 1/4]} (\int_{z_0}^A d_1 + \int_A^{1/4} d_2)$. For $v \ge 81$, taking $A = 1/4$ alone gives $d_1(t) \ge 1/(3t)$ on $[1/v, 1/4]$ (since $I(y) \le e^{\gamma_E} y$ and $C_v \le e^{-\gamma_E} v$), whence $M_{\mathrm{dual}}(v) \ge \frac{1}{3}\log(v/4) > \frac{1}{3}\log(20.25) > 1.002 > 1$. For $8 < v \le 81$, outward-rounded adaptive $v$-cell bisection (taking the exact prefix-maximum over grid points $A$ on mesh $1/6000$, using upper bounds on $f_0, I$ and lower bounds on $F_0$ to strictly lower-bound $k_v(t)$ on each cell) terminates in $29$ cells with certified minimum mass $1.000176392151 > 1$ (reproduced in \texttt{verify\_paper\_B.py}, Suite~5).
+\end{proof}
+
+\begin{remark}[Beyond one-mark weights]
+Direct Chen-type subtraction of ordered $4$-prime products (replacing one-mark weights by a $4$-variable upper sieve) lowers the ideal objective slightly, but still remains strictly above $4$ numerically; reaching $(P_1, P_1, P_3)$ from two-form APs alone remains open.
+\end{remark}
+
+%======================================================================
+\section{Single-Anchor Prime-Weighted Maynard--Tao: Proof of Theorem~\ref{thm:maynard}}\label{sec:maynard}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:maynard}]
+Let $L_0(F) = AF + B$ and $L_i(F) = F + h_i$ ($1 \le i \le k$) be fixed jointly admissible forms with $B - A h_i \ne 0$ for every $1 \le i \le k$ (so all $k + 1$ forms are pairwise nonproportional, and the singular product $\frakS_{\{0,\dots,k\}} := \prod_\pi (1 - \nu_{\{0,\dots,k\}}(\pi)/|\pi|)(1 - 1/|\pi|)^{-(k+1)}$ converges to a strictly positive constant!). Following~\cite{May15, May16, CHLOP15}, apply the $W$-trick by fixing a residue class $F \equiv b_0 \pmod{W_0}$ ($W_0 := \prod_{\deg\pi \le D_0}\pi$ for a fixed $D_0$ large enough that every prime dividing $A$ or any pairwise determinant $B - A h_i$, $h_i - h_j$ divides $W_0$, and $\pi \nmid L_i(b_0)$ for all $0 \le i \le k$ and $\pi \mid W_0$).
+
+Let $\theta > 0$ be a strictly available two-form AP level on $\Fq$ for every pair $(L_i, L_0)$, choose $\rho > 0$ with $2\rho < \theta$ and $4\rho < 1/2$, and set $R := \rho N$. For a smooth test function $f$ supported on the simplex $\Delta_k := \{t \in \R_{\ge 0}^k : \sum_{i=1}^k t_i \le 1\}$, define the Selberg--Maynard weight
+\[
+  w(F) := \sum_{\substack{d_1, \dots, d_k \\ d_i \mid L_i(F),\; (d_i, W_0) = 1}}
+          \Bigl(\prod_{i=1}^k \mu(d_i)\Bigr)
+          f\!\left(\frac{\deg d_1}{R}, \dots, \frac{\deg d_k}{R}\right),
+\]
+and set $G(t_1, \dots, t_k) := (-1)^k \frac{\partial^k f}{\partial t_1 \cdots \partial t_k}(t_1, \dots, t_k)$,
+\[
+  I_k(G) := \int_{\Delta_k} G(t_1, \dots, t_k)^2\,dt_1\cdots dt_k, \qquad
+  J_i(G) := \int_{\Delta_{k-1}} \left(\int_0^{1 - \sum_{j \ne i} t_j} G(t)\,dt_i\right)^2 dt^{(i)}.
+\]
+Expanding $w(F)^2$ and $w(F)^4$ over $F \in \MN(\Fq)$ with $F \equiv b_0 \pmod{W_0}$ and $L_0(F)$ irreducible (so all $d_i$ are pairwise coprime and coprime to $W_0$ by the $W$-trick), we evaluate three moments:
+\begin{align}\label{eq:maynard-moments}
+  S_1 &:= \sum_{\substack{F \equiv b_0 \pmod{W_0} \\ L_0(F)\text{ prime}}} w(F)^2
+         \sim \frac{q^{N - \deg W_0}}{\deg L_0} \cdot \frac{\phi(W_0)^k}{|W_0|^k R^k}\, I_k(G), \nonumber \\
+  S_2 &:= \sum_{\substack{F \equiv b_0 \pmod{W_0} \\ L_0(F)\text{ prime}}} w(F)^2 \sum_{i=1}^k \ind_{L_i(F)\text{ prime}}
+         \sim \frac{q^{N - \deg W_0}}{\deg L_0} \cdot \frac{\phi(W_0)^k}{|W_0|^k R^k} \cdot \frac{R}{N} \sum_{i=1}^k J_i(G), \\
+  S_4 &:= \sum_{\substack{F \equiv b_0 \pmod{W_0} \\ L_0(F)\text{ prime}}} w(F)^4
+         \ll_{k, f, q, W_0} \frac{q^{N - \deg W_0}}{\deg L_0 \cdot R^k}. \nonumber
+\end{align}
+The decisive structural observation is that \emph{no three-prime progression estimate is ever needed}:
+\begin{itemize}[leftmargin=2em]
+  \item In $S_1$, every modulus $W_0 \prod_{i=1}^k \lcm(d_i, e_i)$ is squarefree of degree $\le 2R + \deg W_0 < \theta N$ (and $< N/2$), evaluated via the function-field Weil/RH one-prime progression estimate for $L_0(F)$ together with standard Selberg diagonalization~\cite{May15, CHLOP15}.
+  \item In the $i$-th summand of $S_2$, primality of $L_i(F)$ forces $d_i = e_i = 1$, leaving squarefree moduli $W_0 \prod_{j \ne i}\lcm(d_j, e_j)$ of degree $\le 2R + \deg W_0 < \theta N$; each summand is evaluated uniformly by the \emph{two-prime} AP asymptotic for the pair $(L_i, L_0)$ (from Theorem~\ref{thm:char2-twins} or~\ref{thm:odd-char}), diagonalized in the remaining $k - 1$ variables.
+  \item In the fourth moment $S_4$, every modulus $W_0 \prod_{i=1}^k \lcm(d_{i,1}, d_{i,2}, d_{i,3}, d_{i,4})$ has degree $\le 4R + \deg W_0 < N/2$ and \emph{only $L_0(F)$ is required to be prime}; applying the function-field one-prime RH estimate and the multivariate Laplace-transform diagonalization of~\cite[Lemma~8.3]{May16} (using $\sum_{\emptyset \ne J \subseteq \{1,2,3,4\}}(-1)^{|J|+1} = 1$ at each prime to match the net exponent $R^{-k}$) gives the upper bound in~\eqref{eq:maynard-moments}.
+\end{itemize}
+By Maynard's variational theorem~\cite[Proposition~4.3]{May15}, $M_k := \sup_G \sum_{i=1}^k J_i(G) / I_k(G) \ge \log k - 2\log\log k - 2 \to \infty$ as $k \to \infty$. Choosing $k = k(m, \rho)$ and $G$ so that $\rho \sum_{i=1}^k J_i(G)/I_k(G) > m - 1$ with strict slack shows that $S_2 - (m - 1)S_1 \gg_{k,f} S_1$, whence the $w(F)^2$-mass supported on $F$ with $L_0(F)$ prime and at least $m$ primes among $L_1(F), \dots, L_k(F)$ is $\gg_{k,f} S_1$. Applying Cauchy--Schwarz together with $S_4$ in~\eqref{eq:maynard-moments} and summing over admissible classes $b_0 \bmod W_0$ recovers~\eqref{eq:maynard}.
+\end{proof}
+
+%======================================================================
+\section{Sharp Method Limitations and Obstructions}\label{sec:obstructions}
+%======================================================================
+
+To delineate the exact boundaries of the methods in Sections~\ref{sec:char2}--\ref{sec:maynard}, we record three sharp limitations:
+\begin{enumerate}[label=\textup{(O\arabic*)}]
+  \item \textbf{Exact $q = 2^{12} = 4{,}096$ internal degree-budget obstruction:} At $K = 12$ and $\theta = 0$, the scalar switch inequalities~\eqref{eq:int-pow-tests} force $X = P^{-1}(12) > 0.308$, $M^{-1}(12) > 0.079$, and $B_3^{-1}(12) > 0.119$, whence $x + y > 2(0.308) + (1 - 0.308)(0.079) > 0.670$ while the disjoint-derivative two-sign branch forces $x + y < 1 - 4(0.119) = 0.524$ (exact unrounded gap $0.67208$ vs.\ $0.52115$). Thus $q = 2^{13}$ is the exact minimal power of $2$ for this $3$-branch switch.
+  \item \textbf{Worst-case degree-budget obstruction for prescribed prime triples:} Attempting to certify a prescribed $3$-prime asymptotic by expanding the two remaining endpoints in the complementary branch of $\Lambda(L_1)$ with cutoffs $x_2, x_3$ produces worst-case modulus-degree budgets $x_1 + (1 - x_2) + (1 - x_3)$ in the direct-direct branch and $x_1 + x_2 + x_3$ in the complementary-complementary branch. Their sum is identically $2 + 2x_1 > 2$, preventing simultaneous certification below degree $N$ by these two worst-case degree budgets even in the $q \to \infty$ limit.
+  \item \textbf{Impossibility of replacing $\deg A = o(N)$ by an unrestricted square-kernel hypothesis:} Small squarefree kernel alone cannot replace a degree bound on $A$ in Theorem~\ref{thm:char2-twins}\textup{(b)}. Indeed, assigning a distinct irreducible $R_P$ of degree $N + 1$ to each $P \in \IN$ and solving $C^2 \equiv P^{-1} \pmod{R_P}$ by CRT---choosing the representative $C$ with $\deg C \ge 1$ sufficiently large that $\deg(C^2 P + 1) > N + 1$ for every $P \in \IN$---produces a pure square $A = C^2$ (squarefree kernel $1$) for which every $A P + 1$ ($P \in \IN$) has $R_P$ as a proper divisor and is therefore reducible.
+\end{enumerate}
+
+%======================================================================
+\section{Lean~4 Formalization, Python Verification, and Disclosure}\label{sec:verification}
+%======================================================================
+
+\subsection*{Two independent zero-dependency verification layers}
+To separate unconditionally machine-checked algebraic identities, monotonicity reductions, and exact integer-power field thresholds from the imported analytic trace-function arguments~\cite{Saw21, SS22, SS25}, the accompanying repository provides:
+\begin{enumerate}[label=\textup{(\Roman*)}]
+  \item \textbf{Zero-\texttt{sorry} Lean~4 library (\texttt{lean/TwinGoldbach}, $40$ theorems, Lean~4.36.0, no external dependencies):} universally quantified structural theorems and exact kernel-\texttt{decide} large-integer-power certificates (zero \texttt{native\_decide}, zero custom axioms, verified by \texttt{lake build} and \texttt{lake env lean AxiomCheck.lean}), covering:
+  \begin{itemize}[leftmargin=1.8em]
+    \item \texttt{SwitchAlgebra.lean} ($13$ theorems): exact integer-power monotonicity in $q$ (\texttt{apPasses\_mono\_q}, \texttt{betPasses\_mono\_q}), external-AP ceiling $4\theta < 1$, switch window identity, forced-gcd double-degree saving, prime-triple degree obstruction, coefficientwise domination $1 + (2j + 1)Z \preceq (1 + 3Z)^j$ and $(1 + 5Z)^j$ for all $j \ge 1$, odd-degree inversion parity $l(l + 1)/2 \equiv \lfloor(l + 1)/2\rfloor \pmod 2$, Goldbach multiplier positivity, odd-characteristic switch feasibility and affine margin equivalence, and auxiliary-prime odd-degree lift parity;
+    \item \texttt{Char2Thresholds.lean} ($9$ theorems): exact large-integer-power certificates~\eqref{eq:int-pow-tests} and monotonicity lifts for all $q \ge 2^{13}$ (scalar) and $q \ge 2^{14}$ (general affine, plus AP $\theta = 1/100$), $q = 2^{12}$ failure obstruction, $k$-point Chowla thresholds $2^{11}, 2^{12}, 2^{13}$ ($k = 3, 4, 5$), and Richert/Greaves arithmetic ($4^{25} < 3^{32}$ and $500/103 < 5 - 0.124820$);
+    \item \texttt{OddCharThresholds.lean} ($18$ theorems): improvement factor $685{,}090 / 243 > 2{,}819$, monotonicity precondition $2^4 < 3^3$, passing certificates for $3^8, 5^6, 7^5, 11^5, 13^4, 79^3$ (scalar) and $3^8, 5^6, 7^5, 11^5, 13^5, 17^4$ (general affine) plus monotonicity lift for all $3^a \ge 3^8$, and exact failure obstructions at $3^7, 5^5, 7^4, 11^4$ (scalar) and $13^4$ (general affine).
+  \end{itemize}
+  \item \textbf{Standalone Python~3 verification suite (\texttt{verify\_paper\_B.py}, standard library only):} $6$ independent suites verifying:
+  \begin{enumerate}[label=(\arabic*)]
+    \item All characteristic-$2$ integer-power switch certificates ($2^{13}, 2^{14}, 2^{15}, 2^{33}, 2^{256}$, including APs $\theta = 0.012$ at $2^{13}$ and $\theta = 0.010$ at $2^{14}$) and $2^{12}$ obstruction;
+    \item All odd-characteristic passing and failing boundary certificates ($3^8/3^7, 5^6/5^5, 7^5/7^4, 11^5/11^4, 13^4/13^5, 17^4, 79^3/73^3, 173^3/167^3$) and universal bound $q > 243\,p^2$;
+    \item Direct $\F_4$ ($N = 3, 4, 5$) twin, equal-degree Goldbach, all-degrees Goldbach, and Sophie Germain exact counts;
+    \item Exact AP-budget derivation and outward-rounded mixed-Selberg certificates at $q = 2^{32}$ ($(P_1, P_1, P_4)$) and $q = 2^{19}$ ($(P_1, P_1, P_5)$, both scalar and general affine);
+    \item Exact dual $P_3$ obstruction across $8 < v \le 81$ ($29$ cells, certified mass $\ge 1.000176392151 > 1$);
+    \item $k$-point Chowla thresholds $2^{11}, 2^{12}, 2^{13}$, auxiliary-prime lift~\eqref{eq:aux-prime-lift} ($120$ evaluations over $\Ft[T]$), and exact verification of Proposition~\ref{prop:berl-odd} across all $48$ squarefree monic cubics over $\F_4$ plus the degree-$5$ $\F_{2^{13}}$ closed-point test $f = T(T+1)(T^3+T^2+1)$.
+  \end{enumerate}
+\end{enumerate}
+
+\subsection*{AI-assistance and authorship disclosure}
+This manuscript is shared openly as an AI-assisted mathematical research draft. The research direction, problem selection, iterative steering, and verification pipeline were orchestrated by the repository maintainer (\texttt{l-tinuviel}, outside professional academic mathematics), while the mathematical proof derivations, adversarial referee auditing, LaTeX drafting, and Lean~4 / Python verification code were generated with large-language-model agents. Every theorem in \texttt{lean/TwinGoldbach} is unconditionally machine-verified by the Lean~4 kernel with zero \texttt{sorry} and zero custom axioms, and every numerical certificate in \texttt{verify\_paper\_B.py} is reproducible from the Python standard library alone; however, these scripts do \emph{not} formalize the imported \'etale-cohomology trace-function estimates of Sawin~\cite{Saw21} and Sawin--Shusterman~\cite{SS22, SS25} or the surrounding analytic arguments, which have undergone automated adversarial referee auditing (with all $24$ referee findings addressed prior to release) but have \emph{not} yet been line-by-line verified by a human specialist. Independent review, critique, and further Lean~4 formalization by number theorists are warmly welcomed.
+
+%======================================================================
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem{CHLOP15}
+A.~Castillo, C.~Hall, R.~J.~Lemke~Oliver, P.~Pollack, and L.~Thompson,
+\emph{Bounded gaps between primes in number fields and function fields},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{143} (2015), no.~7, 2841--2856; arXiv:1403.5808.
+
+\bibitem{Gre86}
+G.~Greaves,
+\emph{The weighted linear sieve and Selberg's $\lambda^2$-method},
+Acta Arith.\ \textbf{47} (1986), no.~1, 71--96.
+
+\bibitem{May15}
+J.~Maynard,
+\emph{Small gaps between primes},
+Ann.\ of Math.\ (2) \textbf{181} (2015), no.~1, 383--413; arXiv:1311.4600.
+
+\bibitem{May16}
+J.~Maynard,
+\emph{Dense clusters of primes in subsets},
+Compos.\ Math.\ \textbf{152} (2016), no.~7, 1517--1554; arXiv:1405.2593.
+
+\bibitem{Ric69}
+H.-E.~Richert,
+\emph{Selberg's sieve with weights},
+Mathematika \textbf{16} (1969), 1--22.
+
+\bibitem{Saw21}
+W.~Sawin,
+\emph{Square-root cancellation for sums of factorization functions over squarefree progressions in $\mathbb{F}_q[t]$},
+Acta Math., to appear; arXiv:2102.09730.
+
+\bibitem{SS22}
+W.~Sawin and M.~Shusterman,
+\emph{On the Chowla and twin primes conjectures over $\mathbb{F}_q[T]$},
+Ann.\ of Math.\ (2) \textbf{196} (2022), no.~2, 457--506; arXiv:1808.04001.
+
+\bibitem{SS25}
+W.~Sawin and M.~Shusterman,
+\emph{Short sums of trace functions over function fields and their applications},
+preprint (2025), arXiv:2512.24080.
+
+\end{thebibliography}
+
+\end{document}
